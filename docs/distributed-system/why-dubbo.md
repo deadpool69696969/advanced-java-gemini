@@ -1,29 +1,27 @@
-# 为什么要拆分系统？
+# System Decomposition and Service Architecture
 
-## 面试题
+## Interview Question
 
-为什么要进行系统拆分？如何进行系统拆分？拆分后不用 dubbo 可以吗？
+Why decompose a monolithic system? How should you approach system decomposition? Is Dubbo mandatory after splitting a system?
 
-## 面试官心理分析
+## Interviewer Intent
 
-从这个问题开始就进行分布式系统环节了，现在出去面试分布式都成标配了，没有哪个公司不问问你分布式的事儿。你要是不会分布式的东西，简直这简历没法看，没人会让你去面试。
+System decomposition is the entry point to distributed systems. Modern enterprise engineering expects developers to understand why and how monoliths are decomposed into services.
 
-其实为啥会这样呢？这就是因为整个大行业技术发展的原因。
+## Deep Dive & Analysis
 
-早些年，印象中在 2010 年初的时候，整个 IT 行业，很少有人谈分布式，更不用说微服务，虽然很多 BAT 等大型公司，因为系统的复杂性，很早就是分布式架构，大量的服务，只不过微服务大多基于自己搞的一套框架来实现而已。
+### Why Decompose a System?
 
-但是确实，那个年代，大家很重视 ssh2，很多中小型公司几乎大部分都是玩儿 struts2、spring、hibernate，稍晚一些，才进入了 spring mvc、spring、mybatis 的组合。那个时候整个行业的技术水平就是那样，当年 oracle 很火，oracle 管理员很吃香，oracle 性能优化啥的都是 IT 男的大杀招啊。连大数据都没人提，当年 OCP、OCM 等认证培训机构，火的不行。
+In a monolithic architecture with hundreds of thousands of lines of code and dozens of developers committing to a single repository, several issues emerge:
 
-但是确实随着时代的发展，慢慢的，很多公司开始接受分布式系统架构了，这里面尤为对行业有至关重要影响的，是阿里的 dubbo，**某种程度上而言，阿里在这里推动了行业技术的前进**。
+- **Merge Conflicts & Coordination**: Continuous code conflicts and complex merge resolution slow development velocity.
+- **Coupling & Regression Risk**: Changes by one engineer can break downstream dependencies, requiring extensive regression testing.
+- **Monolithic Deployment Risk**: Deploying massive monolithic builds carries high operational risk and requires full-system checks for every release.
 
-正是因为有阿里的 dubbo，很多中小型公司才可以基于 dubbo，来把系统拆分成很多的服务，每个人负责一个服务，大家的代码都没有冲突，服务可以自治，自己选用什么技术都可以，每次发布如果就改动一个服务那就上线一个服务好了，不用所有人一起联调，每次发布都是几十万行代码，甚至几百万行代码了。
+### Benefits of Service Decomposition
 
-直到今日，很高兴看到分布式系统都成行业面试标配了，任何一个普通的程序员都该掌握这个东西，其实这是行业的进步，也是所有 IT 码农的技术进步。所以既然分布式都成标配了，那么面试官当然会问了，因为很多公司现在都是分布式、微服务的架构，那面试官当然得考察考察你了。
+Decomposing a monolith into microservices allows teams to take ownership of individual domain services:
 
-## 面试题剖析
-
-### 为什么要将系统进行拆分？
-
-网上查查，答案极度零散和复杂，很琐碎，原因一大坨。但是我这里给大家直观的感受：
-
-要是**不拆分**，一个大系统几十万行代码，20 个人维护一份代码，简直是悲剧啊。代码经常改着改着就冲突了，各种代码冲突和合并要处理，非常耗费时间；经常我改动了我的代码，你调用了我的，导致你的代码也得重新测试，麻烦的要死；然后每次发布都是几十万行代码的系统一起发布，大家得一起提心吊胆准备上线，几十万行代码的上线，可能每次上线都要做很多的检查，很多异常问题的处理，简直是又麻烦又痛苦；而且如果我现在打算把
+- **Autonomous Teams**: Teams independently build, test, and deploy specific domain services.
+- **Technology Flexibility**: Services can adopt appropriate tech stacks suited to their domain.
+- **Isolated Deployments**: Releases are scoped to individual services rather than requiring all-at-once monolithic deployments.

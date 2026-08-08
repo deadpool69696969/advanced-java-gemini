@@ -3,94 +3,94 @@
 <p align="center"><iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width=330 height=86 src="//music.163.com/outchain/player?type=2&id=1321616516&auto=1&height=66"></iframe></p>
 
 ```
-每天起床第一句 先给自己打个气
-每次刷新查成绩 都要说声保佑me
-魔镜魔镜告诉我 我的offer在哪里
-努力 我要努力 我要变成收割机
+Every morning the first sentence is to cheer myself up
+Every time I refresh my exam results I pray "God bless me"
+Magic mirror magic mirror tell me, where is my job offer?
+Work hard, I want to work hard, I want to become an offer collector!
 offer offer
-我要变成收割机
+I want to become an offer collector!
 offer offer
 
-为了拿下BAT 天天提着一口气
-大厂小厂投简历 刷光面经笔试题
-天生我才难自弃 可惜面试都悲剧
-努力 我要努力 我要变成收割机
+To land tech giants, I stay fully focused every day
+Sending resumes to big and small companies, grinding through interview questions
+Born with talent, hard to give up, yet interviews end in tragedy
+Work hard, I want to work hard, I want to become an offer collector!
 Wow
 
-在哪里在哪里在哪
-在哪里在哪里在哪
-在哪里在哪里在哪
-在哪里在哪里在哪
-我的offer在哪里
-燃烧我的卡路里
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is my job offer?
+Burn my calories!
 
-拜拜 二次元 综艺直播动作片 言情玄幻宫斗剧
-拿走拿走别客气
+Goodbye anime, variety shows, live streams, action movies, romance dramas
+Take them away, take them away, no need to be polite
 
-拜拜 铂金一 戒掉农药戒吃鸡 通宵开黑玩游戏
-别再熬夜伤身体
+Goodbye Platinum 1 ranking, quit gaming all night
+Stop staying up late and harming your health
 
-来来 沉住气 专业课本重拾起 牛客网上刷真题
-保温杯里泡枸杞
+Come on, stay calm, pick up your core textbooks, practice real interview questions on platforms
+Steep goji berries in a thermos cup
 
-来来 深呼吸 对照镜子做练习
-单面群面全模拟 不拿offer不放弃
+Come on, take a deep breath, practice in front of the mirror
+Simulate all behavioral and tech interviews, won't give up until I get an offer!
 
-为了拿下BAT 天天提着一口气
-大厂小厂投简历 刷光面经笔试题
-天生我才难自弃 可惜面试都悲剧
-努力 我要努力 我要变成收割机
+To land tech giants, I stay fully focused every day
+Sending resumes to big and small companies, grinding through interview questions
+Born with talent, hard to give up, yet interviews end in tragedy
+Work hard, I want to work hard, I want to become an offer collector!
 Wow
 
-在哪里在哪里在哪
-在哪里在哪里在哪
-在哪里在哪里在哪
-在哪里在哪里在哪
-我的offer在哪里
-燃烧我的卡路里
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is it, where is it, where?
+Where is my job offer?
+Burn my calories!
 
-拜拜 二次元 综艺直播动作片 言情玄幻宫斗剧
-拿走拿走别客气
+Goodbye anime, variety shows, live streams, action movies, romance dramas
+Take them away, take them away, no need to be polite
 
-拜拜 铂金一 戒掉农药戒吃鸡 通宵开黑玩游戏
-别再熬夜伤身体
+Goodbye Platinum 1 ranking, quit gaming all night
+Stop staying up late and harming your health
 
-来来 沉住气 专业课本重拾起 牛客网上刷真题
-保温杯里泡枸杞
+Come on, stay calm, pick up your core textbooks, practice real interview questions on platforms
+Steep goji berries in a thermos cup
 
-来来 深呼吸 对照镜子做练习
-单面群面全模拟 不拿offer不放弃
+Come on, take a deep breath, practice in front of the mirror
+Simulate all behavioral and tech interviews, won't give up until I get an offer!
 
-奇了怪了 小的时候明明是妈妈说
-考上大学就好惹 没烦恼
-直到熟悉的大学的寝室都住不上了 原来毕了业
-没人要 才烦恼
-希望 offer
-钱是多哒
+Strange, when I was young my mom clearly said
+Life will be easy once you get into university, no worries
+Until I couldn't even stay in the familiar dorms anymore, turns out after graduation
+Being unemployed is the real worry
+Hope for an offer
+High salary
 HR
-超nice哒
-不如跟着节奏没在怕的 努努力
-别让校招季卡住你 卡住你
-不拿offer不放弃
-燃烧我的卡路里
+Super nice
+Better follow the rhythm, no fear, work hard
+Don't let campus recruiting season block you, block you
+Won't give up until I get an offer
+Burn my calories!
 
-拜拜 二次元 综艺直播动作片 言情玄幻宫斗剧
-拿走拿走别客气
+Goodbye anime, variety shows, live streams, action movies, romance dramas
+Take them away, take them away, no need to be polite
 
-拜拜 铂金一 戒掉农药戒吃鸡 通宵开黑玩游戏
-别再熬夜伤身体
+Goodbye Platinum 1 ranking, quit gaming all night
+Stop staying up late and harming your health
 
-来来 沉住气 专业课本重拾起 牛客网上刷真题
-保温杯里泡枸杞
+Come on, stay calm, pick up your core textbooks, practice real interview questions on platforms
+Steep goji berries in a thermos cup
 
-来来 深呼吸 对照镜子做练习
-单面群面全模拟 不拿offer不放弃
-不放弃
-燃烧我的卡路里
-不放弃
-燃烧我的卡路里
+Come on, take a deep breath, practice in front of the mirror
+Simulate all behavioral and tech interviews, won't give up until I get an offer!
+Won't give up
+Burn my calories!
+Won't give up
+Burn my calories!
 
-我要变成收割机
+I want to become an offer collector!
 
 
                               _.._        ,------------.

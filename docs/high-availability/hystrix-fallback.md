@@ -1,36 +1,35 @@
-# 基于本地缓存的 fallback 降级机制
+# Fallback Degradation Mechanism via Local Cache
 
-Hystrix 出现以下四种情况，都会去调用 fallback 降级机制：
+Hystrix invokes the fallback degradation mechanism under the following four circumstances:
 
--   断路器处于打开的状态。
--   资源池已满（线程池+队列 / 信号量）。
--   Hystrix 调用各种接口，或者访问外部依赖，比如 MySQL、Redis、Zookeeper、Kafka 等等，出现了任何异常的情况。
--   访问外部依赖的时候，访问时间过长，报了 TimeoutException 异常。
+- The circuit breaker is open.
+- The resource pool is full (thread pool + queue / semaphore).
+- Hystrix encounters an exception when calling interfaces or accessing external dependencies (such as MySQL, Redis, ZooKeeper, Kafka, etc.).
+- Calls to external dependencies take too long, throwing a `TimeoutException`.
 
-## 两种最经典的降级机制
+## Two Classic Fallback Degradation Strategies
 
--   纯内存数据<br>
-    在降级逻辑中，你可以在内存中维护一个 ehcache，作为一个纯内存的基于 LRU 自动清理的缓存，让数据放在缓存内。如果说外部依赖有异常，fallback 这里直接尝试从 ehcache 中获取数据。
+- **In-Memory Cache Data**<br>
+  In the fallback logic, you can maintain an in-memory cache (like Ehcache with LRU eviction). If external dependency calls fail, the fallback attempts to retrieve cached data directly from memory.
 
--   默认值<br>
-    fallback 降级逻辑中，也可以直接返回一个默认值。
+- **Default Values**<br>
+  In the fallback logic, you can also directly return a static default value.
 
-在 `HystrixCommand`，降级逻辑的书写，是通过实现 getFallback() 接口；而在 `HystrixObservableCommand` 中，则是实现 resumeWithFallback() 方法。
+In `HystrixCommand`, fallback logic is defined by implementing `getFallback()`; in `HystrixObservableCommand`, it is implemented via `resumeWithFallback()`.
 
-现在，我们用一个简单的栗子，来演示 fallback 降级是怎么做的。
+Let's walk through a simple example demonstrating how fallback degradation works.
 
-比如，有这么个**场景**。我们现在有个包含 brandId 的商品数据，假设正常的逻辑是这样：拿到一个商品数据，根据 brandId 去调用品牌服务的接口，获取品牌的最新名称 brandName。
+**Scenario**: Suppose we have product data containing a `brandId`. Under normal operation: upon fetching product data, we call the brand service interface using `brandId` to retrieve the latest `brandName`.
 
-假如说，品牌服务接口挂掉了，那么我们可以尝试从本地内存中，获取一份稍过期的数据，先凑合着用。
+If the brand service is unavailable, we attempt to retrieve slightly stale cached data from local memory as a fallback.
 
-## 步骤一：本地缓存获取数据
+## Step 1: Retrieving Local Cache Data
 
-本地获取品牌名称的代码大致如下。
+Below is the implementation for local brand cache lookup:
 
 ```java
 /**
- * 品牌名称本地缓存
- *
+ * Local cache for brand names
  */
 public class BrandCache {
 
@@ -41,28 +40,28 @@ public class BrandCache {
     }
 
     /**
-     * brandId 获取 brandName
+     * Get brandName by brandId
      *
-     * @param brandId 品牌id
-     * @return 品牌名
+     * @param brandId Brand ID
+     * @return Brand name
      */
     public static String getBrandName(Long brandId) {
         return brandMap.get(brandId);
     }
+}
 ```
 
-## 步骤二：实现 GetBrandNameCommand
+## Step 2: Implement GetBrandNameCommand
 
-在 GetBrandNameCommand 中，run() 方法的正常逻辑是去调用品牌服务的接口获取到品牌名称，如果调用失败，报错了，那么就会去调用 fallback 降级机制。
+In `GetBrandNameCommand`, the `run()` method normally invokes the remote brand service interface to retrieve the brand name. If the call fails or throws an exception, Hystrix automatically routes execution to the fallback mechanism.
 
-这里，我们直接**模拟接口调用报错**，给它抛出个异常。
+Here, we **simulate an interface error** by explicitly throwing an exception inside `run()`.
 
-而在 getFallback() 方法中，就是我们的**降级逻辑**，我们直接从本地的缓存中，**获取到品牌名称**的数据。
+Inside `getFallback()`, we define our **fallback logic** to fetch brand data directly from local memory.
 
 ```java
 /**
- * 获取品牌名称的command
- *
+ * Command to fetch brand names
  */
 public class GetBrandNameCommand extends HystrixCommand<String> {
 
@@ -72,18 +71,18 @@ public class GetBrandNameCommand extends HystrixCommand<String> {
         super(Setter.withGroupKey(HystrixCommandGroupKey.Factory.asKey("BrandService"))
                 .andCommandKey(HystrixCommandKey.Factory.asKey("GetBrandNameCommand"))
                 .andCommandPropertiesDefaults(HystrixCommandProperties.Setter()
-                        // 设置降级机制最大并发请求数
+                        // Set maximum concurrent fallback requests
                         .withFallbackIsolationSemaphoreMaxConcurrentRequests(15)));
         this.brandId = brandId;
     }
 
     @Override
     protected String run() throws Exception {
-        // 这里正常的逻辑应该是去调用一个品牌服务的接口获取名称
-        // 如果调用失败，报错了，那么就会去调用fallback降级机制
-
-        // 这里我们直接模拟调用报错，抛出异常
-        throw new Exception();
+        // Normal logic: Call remote brand service interface to fetch brand name
+        // On failure/exception: Hystrix routes execution to fallback
+        
+        // Simulate interface call failure
+        throw new Exception("Simulated brand service failure");
     }
 
     @Override
@@ -93,11 +92,11 @@ public class GetBrandNameCommand extends HystrixCommand<String> {
 }
 ```
 
-`FallbackIsolationSemaphoreMaxConcurrentRequests` 用于设置 fallback 最大允许的并发请求量，默认值是 10，是通过 semaphore 信号量的机制去限流的。如果超出了这个最大值，那么直接 reject。
+`withFallbackIsolationSemaphoreMaxConcurrentRequests` sets the maximum allowable concurrent fallback execution requests (default is 10, throttled via semaphore). Requests exceeding this limit will be rejected immediately.
 
-## 步骤三：CacheController 调用接口
+## Step 3: Call Interface in CacheController
 
-在 CacheController 中，我们通过 productInfo 获取 brandId，然后创建 GetBrandNameCommand 并执行，去尝试获取 brandName。这里执行会报错，因为我们在 run() 方法中直接抛出异常，Hystrix 就会去调用 getFallback() 方法走降级逻辑。
+In `CacheController`, we extract `brandId` from `productInfo`, then instantiate and execute `GetBrandNameCommand` to fetch `brandName`. Since `run()` throws an exception, Hystrix invokes `getFallback()` to return the fallback response seamlessly.
 
 ```java
 @Controller
@@ -113,7 +112,7 @@ public class CacheController {
 
         HystrixCommand<String> getBrandNameCommand = new GetBrandNameCommand(brandId);
 
-        // 执行会抛异常报错，然后走降级
+        // Execution throws an exception and routes to fallback
         String brandName = getBrandNameCommand.execute();
         productInfo.setBrandName(brandName);
 
@@ -123,4 +122,4 @@ public class CacheController {
 }
 ```
 
-关于降级逻辑的演示，基本上就结束了。
+This completes the demonstration of Hystrix fallback degradation.

@@ -1,58 +1,58 @@
-# 微服务技术栈
+# Microservices Technology Stack
 
-## 技术栈
+## Technology Stack
 
-### 微服务开发
+### Microservices Development
 
-作用：快速开发服务。
+Purpose: Rapidly build service applications.
 
 - Spring
 - Spring MVC
 - Spring Boot
 
-[Spring](https://spring.io/) 目前是 JavaWeb 开发人员必不可少的一个框架，SpringBoot 简化了 Spring 开发的配置目前也是业内主流开发框架。
+[Spring](https://spring.io/) is an essential framework for Java developers. Spring Boot simplifies Spring configuration and is currently the industry standard development framework.
 
-### 微服务注册发现
+### Service Registration and Discovery
 
-作用：发现服务，注册服务，集中管理服务。
+Purpose: Service discovery, service registration, and centralized management.
 
 #### Eureka
 
-- Eureka Server : 提供服务注册服务, 各个节点启动后，会在 Eureka Server 中进行注册。
-- Eureka Client : 简化与 Eureka Server 的交互操作。
-- Spring Cloud Netflix : [GitHub](https://github.com/spring-cloud/spring-cloud-netflix)，[文档](https://cloud.spring.io/spring-cloud-netflix/reference/html/)
+- Eureka Server: Provides service registration. Nodes register with Eureka Server upon startup.
+- Eureka Client: Simplifies interactions with Eureka Server.
+- Spring Cloud Netflix: [GitHub](https://github.com/spring-cloud/spring-cloud-netflix), [Docs](https://cloud.spring.io/spring-cloud-netflix/reference/html/)
 
-#### Zookeeper
+#### ZooKeeper
 
 > ZooKeeper is a centralized service for maintaining configuration information, naming, providing distributed synchronization, and providing group services.
 
-[Zookeeper](https://github.com/apache/zookeeper) 是一个集中的服务, 用于维护配置信息、命名、提供分布式同步和提供组服务。
+[ZooKeeper](https://github.com/apache/zookeeper) is a centralized service used for maintaining configuration, naming, distributed synchronization, and group services.
 
-#### Zookeeper 和 Eureka 区别
+#### ZooKeeper vs Eureka Differences
 
-Zookeeper 保证 CP，Eureka 保证 AP：
+ZooKeeper guarantees CP, while Eureka guarantees AP:
 
-- C：数据一致性；
-- A：服务可用性；
-- P：服务对网络分区故障的容错性，这三个特性在任何分布式系统中不能同时满足，最多同时满足两个。
+- **C**: Data Consistency
+- **A**: Service Availability
+- **P**: Partition Tolerance to network failures. These three properties cannot be simultaneously satisfied in any distributed system; at most two can be guaranteed concurrently.
 
-### 微服务配置管理
+### Microservices Configuration Management
 
-作用：统一管理一个或多个服务的配置信息, 集中管理。
+Purpose: Centrally manage configuration information across one or multiple services.
 
 #### [Disconf](https://github.com/knightliao/disconf)
 
-Distributed Configuration Management Platform(分布式配置管理平台) , 它是专注于各种分布式系统配置管理 的通用组件/通用平台, 提供统一的配置管理服务, 是一套完整的基于 zookeeper 的分布式配置统一解决方案。
+Distributed Configuration Management Platform focusing on universal configuration management across distributed systems, providing unified ZooKeeper-based configuration management solutions.
 
-#### [SpringCloudConfig](https://github.com/spring-cloud/spring-cloud-config)
+#### [Spring Cloud Config](https://github.com/spring-cloud/spring-cloud-config)
 
 #### [Apollo](https://github.com/ctripcorp/apollo)
 
-Apollo（阿波罗）是携程框架部门研发的分布式配置中心，能够集中化管理应用不同环境、不同集群的配置，配置修改后能够实时推送到应用端，并且具备规范的权限、流程治理等特性，用于微服务配置管理场景。
+Apollo is a distributed configuration management center developed by Ctrip's framework team. It centrally manages configurations for applications across different environments and clusters, supporting real-time configuration pushes and strict RBAC governance.
 
-### 权限认证
+### Authentication & Authorization
 
-作用：根据系统设置的安全规则或者安全策略, 用户可以访问而且只能访问自己被授权的资源，不多不少。
+Purpose: Enforce security policies and access rules so users can only access authorized resources.
 
 #### [Spring Security](https://spring.io/projects/spring-security)
 
@@ -60,53 +60,53 @@ Apollo（阿波罗）是携程框架部门研发的分布式配置中心，能�
 
 > Apache Shiro™ is a powerful and easy-to-use Java security framework that performs authentication, authorization, cryptography, and session management. With Shiro’s easy-to-understand API, you can quickly and easily secure any application – from the smallest mobile applications to the largest web and enterprise applications.
 
-### 批处理
+### Batch Processing
 
-作用: 批量处理同类型数据或事物
+Purpose: Process large volumes of similar records or transactions in batches.
 
 #### [Spring Batch](https://spring.io/projects/spring-batch)
 
-### 定时任务
+### Scheduled Tasks
 
-> 作用: 定时做什么。
+> Purpose: Execute scheduled jobs and background tasks.
 
 #### [Quartz](http://www.quartz-scheduler.org/)
 
-### 微服务调用 (协议)
+### Inter-Service Communication Protocols
 
-> 通讯协议
+> Protocols
 
-#### Rest
+#### REST
 
-- 通过 HTTP/HTTPS 发送 Rest 请求进行数据交互
+- Send RESTful HTTP/HTTPS requests for data exchange.
 
 #### RPC
 
 - Remote Procedure Call
-- 它是一种通过网络从远程计算机程序上请求服务，而不需要了解底层网络技术的协议。RPC 不依赖于具体的网络传输协议，tcp、udp 等都可以。
+- A protocol for requesting services from remote computer programs without needing to understand underlying network details. RPC does not depend on a specific transport protocol—TCP or UDP can be used.
 
 #### [gRPC](https://www.grpc.io/)
 
 > A high-performance, open-source universal RPC framework
 
-所谓 RPC(remote procedure call 远程过程调用) 框架实际是提供了一套机制，使得应用程序之间可以进行通信，而且也遵从 server/client 模型。使用的时候客户端调用 server 端提供的接口就像是调用本地的函数一样。
+An RPC framework provides a communication mechanism adhering to the server/client model. From the client's perspective, calling a server interface feels like calling a local function.
 
 #### RMI
 
 - Remote Method Invocation
-- 纯 Java 调用
+- Pure Java invocation mechanism.
 
-### 服务接口调用
+### Service Interface Invocation
 
-> 作用：多个服务之间的通讯
+> Purpose: Inter-service HTTP/RPC communication.
 
-#### [Feign(HTTP)](https://github.com/OpenFeign/feign)
+#### [Feign (HTTP)](https://github.com/OpenFeign/feign)
 
-Spring Cloud Netflix 的微服务都是以 HTTP 接口的形式暴露的，所以可以用 Apache 的 HttpClient 或 Spring 的 RestTemplate 去调用，而 Feign 是一个使用起来更加方便的 HTTP 客戶端，使用起来就像是调用自身工程的方法，而感觉不到是调用远程方法。
+Spring Cloud Netflix microservices expose HTTP interfaces. While developers can use Apache HttpClient or Spring RestTemplate, Feign offers a declarative HTTP client abstraction that simplifies remote HTTP calls to feel like local method invocations.
 
-### 服务熔断
+### Circuit Breaking & Throttling
 
-> 作用: 当请求到达一定阈值时不让请求继续.
+> Purpose: Protect services when request traffic exceeds capacity thresholds.
 
 #### [Hystrix](https://github.com/Netflix/Hystrix)
 
@@ -114,27 +114,27 @@ Spring Cloud Netflix 的微服务都是以 HTTP 接口的形式暴露的，所�
 
 #### [Sentinel](https://github.com/alibaba/Sentinel)
 
-> A lightweight powerful flow control component enabling reliability and monitoring for microservices. (轻量级的流量控制、熔断降级 Java 库)
+> A lightweight powerful flow control component enabling reliability and monitoring for microservices.
 
-### 服务的负载均衡
+### Service Load Balancing
 
-> 作用：降低服务压力, 增加吞吐量
+> Purpose: Distribute request load and increase throughput.
 
 #### [Ribbon](https://github.com/Netflix/ribbon)
 
-> Spring Cloud Ribbon 是一个基于 HTTP 和 TCP 的客户端负载均衡工具, 它基于 Netflix Ribbon 实现
+> Spring Cloud Ribbon is an HTTP and TCP client-side load balancer based on Netflix Ribbon.
 
 #### [Nginx](https://github.com/nginx/nginx)
 
-Nginx (engine x) 是一个高性能的 HTTP 和反向代理 web 服务器, 同时也提供了 IMAP/POP3/SMTP 服务
+Nginx (engine x) is a high-performance HTTP web server and reverse proxy, also providing IMAP/POP3/SMTP mail proxy capabilities.
 
-#### Nginx 与 Ribbon 区别
+#### Nginx vs Ribbon Differences
 
-Nginx 属于服务端负载均衡，Ribbon 属于客户端负载均衡。Nginx 作用与 Tomcat，Ribbon 作用与各个服务之间的调用 (RPC)。
+Nginx is a server-side load balancer, whereas Ribbon is a client-side load balancer. Nginx sits in front of web containers (like Tomcat), whereas Ribbon handles inter-service RPC calls within the service mesh.
 
-### 消息队列
+### Message Queues
 
-> 作用: 解耦业务, 异步化处理数据
+> Purpose: Decouple business logic and handle asynchronous data processing.
 
 #### [Kafka](http://kafka.apache.org/)
 
@@ -142,11 +142,11 @@ Nginx 属于服务端负载均衡，Ribbon 属于客户端负载均衡。Nginx �
 
 #### [RocketMQ](http://rocketmq.apache.org/)
 
-#### [activeMQ](http://activemq.apache.org/)
+#### [ActiveMQ](http://activemq.apache.org/)
 
-### 日志采集 (elk)
+### Log Aggregation & Analytics (ELK)
 
-> 作用: 收集各服务日志提供日志分析、用户画像等
+> Purpose: Aggregate logs across microservices for centralized analysis, auditing, and user profiling.
 
 #### [Elasticsearch](https://github.com/elastic/elasticsearch)
 
@@ -154,17 +154,17 @@ Nginx 属于服务端负载均衡，Ribbon 属于客户端负载均衡。Nginx �
 
 #### [Kibana](https://github.com/elastic/kibana)
 
-### API 网关
+### API Gateway
 
-> 作用: 外部请求通过 API 网关进行拦截处理, 再转发到真正的服务
+> Purpose: Intercept and process incoming external requests before routing them to internal backend microservices.
 
 #### [Zuul](https://github.com/Netflix/zuul)
 
 > Zuul is a gateway service that provides dynamic routing, monitoring, resiliency, security, and more.
 
-### 服务监控
+### Service Monitoring
 
-> 作用: 以可视化或非可视化的形式展示出各个服务的运行情况 (CPU、内存、访问量等)
+> Purpose: Visualize system runtime status and resource usage (CPU, memory, QPS, request latency, error rates).
 
 #### [Zabbix](https://github.com/jjmartres/Zabbix)
 
@@ -172,56 +172,56 @@ Nginx 属于服务端负载均衡，Ribbon 属于客户端负载均衡。Nginx �
 
 #### [Metrics](https://metrics.dropwizard.io)
 
-### 服务链路追踪
+### Distributed Tracing
 
-> 作用: 明确服务之间的调用关系
+> Purpose: Trace distributed request paths and map inter-service call graphs.
 
 #### [Zipkin](https://github.com/openzipkin/zipkin)
 
 #### [Brave](https://github.com/openzipkin/brave)
 
-### 数据存储
+### Data Persistence
 
-> 作用: 存储数据
+> Purpose: Persist application data.
 
-#### 关系型数据库
+#### Relational Databases
 
-##### [MySql](https://www.mysql.com/)
+##### [MySQL](https://www.mysql.com/)
 
 ##### [Oracle](https://www.oracle.com/index.html)
 
-##### [MsSQL](https://docs.microsoft.com/zh-cn/sql/?view=sql-server-ver15)
+##### [MsSQL](https://docs.microsoft.com/en-us/sql/?view=sql-server-ver15)
 
-##### [PostgreSql](https://www.postgresql.org/)
+##### [PostgreSQL](https://www.postgresql.org/)
 
-#### 非关系型数据库
+#### Non-Relational Databases (NoSQL)
 
-##### [Mongodb](https://www.mongodb.com/)
+##### [MongoDB](https://www.mongodb.com/)
 
 ##### [Elasticsearch](https://github.com/elastic/elasticsearch)
 
-### 缓存
+### Caching
 
-> 作用: 存储数据
+> Purpose: High-speed in-memory data storage and caching.
 
-#### [redis](https://redis.io/)
+#### [Redis](https://redis.io/)
 
-### 分库分表
+### Database Sharding & Partitioning
 
-> 作用: 数据库分库分表方案.
+> Purpose: Horizontal database partitioning and sharding solutions.
 
 #### [ShardingSphere](http://shardingsphere.apache.org/)
 
-#### [Mycat](http://www.mycat.io/)
+#### [MyCat](http://www.mycat.io/)
 
-### 服务部署
+### Service Deployment & DevOps
 
-> 作用: 将项目快速部署、上线、持续集成.
+> Purpose: Automated continuous integration, containerization, and deployment.
 
 #### [Docker](http://www.docker.com/)
 
-#### [Jenkins](https://jenkins.io/zh/)
+#### [Jenkins](https://jenkins.io/)
 
-#### [Kubernetes(K8s)](https://kubernetes.io/)
+#### [Kubernetes (K8s)](https://kubernetes.io/)
 
 #### [Mesos](http://mesos.apache.org/)

@@ -1,25 +1,25 @@
-# ES 生产集群架构
+# Elasticsearch Production Cluster Architecture
 
-## 面试题
+## Interview Question
 
-ES 生产集群的部署架构是什么？每个索引的数据量大概有多少？每个索引大概有多少个分片？
+What is the deployment architecture of your Elasticsearch production cluster? What is the approximate volume of data per index? How many shards are allocated per index?
 
-## 面试官心理分析
+## Interviewer Intent
 
-这个问题，包括后面的 redis 什么的，谈到 es、redis、mysql 分库分表等等技术，面试必问！就是你生产环境咋部署的？说白了，这个问题没啥技术含量，就是看你有没有在真正的生产环境里干过这事儿！
+This question, like production Redis and MySQL sharding, is standard in technical interviews. The interviewer wants to know how your production environment is deployed. In short, it evaluates whether you have real hands-on production experience operating an Elasticsearch cluster.
 
-有些同学可能是没在生产环境中干过的，没实际去拿线上机器部署过 es 集群，也没实际玩儿过，也没往 es 集群里面导入过几千万甚至是几亿的数据量，可能你就不太清楚这里面的一些生产项目中的细节。
+Candidates without real production experience—who haven't deployed ES clusters on cloud or bare-metal instances, or handled tens to hundreds of millions of documents—may lack familiarity with production details.
 
-如果你是自己就玩儿过 demo，没碰过真实的 es 集群，那你可能此时会懵。别懵，你一定要云淡风轻的回答出来这个问题，表示你确实干过这事儿。
+If you have only worked with local demos, stay calm and articulate a clear, practical architecture to demonstrate real-world familiarity.
 
-## 面试题剖析
+## Deep Dive & Analysis
 
-其实这个问题没啥，如果你确实干过 es，那你肯定了解你们生产 es 集群的实际情况，部署了几台机器？有多少个索引？每个索引有多大数据量？每个索引给了多少个分片？你肯定知道！
+If you have operated production ES, you will be familiar with your cluster specifications: number of node instances, index count, data volume per index, and shard allocation.
 
-但是如果你确实没干过，也别虚，我给你说一个基本的版本，你到时候就简单说一下就好了。
+If you lack direct exposure, present a realistic baseline configuration:
 
--   es 生产集群我们部署了 5 台机器，每台机器是 6 核 64G 的，集群总内存是 320G。
--   我们 es 集群的日增量数据大概是 2000 万条，每天日增量数据大概是 500MB，每月增量数据大概是 6 亿，15G。目前系统已经运行了几个月，现在 es 集群里数据总量大概是 100G 左右。
--   目前线上有 5 个索引（这个结合你们自己业务来，看看自己有哪些数据可以放 es 的），每个索引的数据量大概是 20G，所以这个数据量之内，我们每个索引分配的是 8 个 shard，比默认的 5 个 shard 多了 3 个 shard。
+- **Cluster Setup**: 5 dedicated nodes, each configured with 6 CPU cores and 64 GB RAM (total cluster memory: 320 GB).
+- **Data Throughput**: ~20 million daily new records (~500 MB/day), accumulating to ~600 million records (~15 GB) monthly. Running over several months, total cluster data volume is ~100 GB.
+- **Index Strategy**: 5 active indices tailored to domain entities. Each index contains ~20 GB of data. Each index is configured with 8 shards (3 additional shards over the default of 5).
 
-大概就这么说一下就行了。
+This demonstrates a clear, production-ready understanding.

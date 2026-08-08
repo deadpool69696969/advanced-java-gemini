@@ -1,70 +1,61 @@
-<p align="center"><iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width=330 height=86 src="//music.163.com/outchain/player?type=2&id=1334849028&auto=1&height=66"></iframe></p>
-<p align="center">本单曲受版权保护，可<a href="https://music.163.com/#/mv?id=10859500">点击观看 MV</a>。</p>
+<p align="center">This song is copyright protected. You can <a href="https://music.163.com/#/mv?id=10859500">click here to watch the MV</a>.</p>
 
-> 受伤的得到疗愈，挣扎的得到出口<br> > _Let those who hurt heal, let those who struggle find hope_.
+> Let those who hurt heal, let those who struggle find home
 
-```
-告别的时刻已到了
-随身的行囊 装些快乐
+The moment of farewell has arrived
+Pack happy memories in your luggage
+The road ahead is shrouded in dark clouds
+Tension in the heart, a trapped beast roaring low
 
-前方被乌云笼罩了
-心中的拉扯 困兽在低吼
+Faint and subtle silence
+Revealing a hint of bitterness
+May you never be deeply hurt again
+Don't fall asleep with tears anymore
 
-隐隐约约的沉默
-透露一丝丝苦涩
-愿你不再被伤透
-别再带着泪入睡
+In this winding and turning world
+Answers are not always absolute
+Wounds become grand because of love
+Let us level up together in sync
 
-曲曲折折的世界
-答案不一定绝对
-伤口因为爱壮烈
-让我们同步进阶
+The strength of rebirth comes from the true self
+Overcoming respectable opponents yeah~
+Holding onto conviction is all that I own
+Reaching the vast expanse within the heart yeah~
 
-重生的力量来自真我
-战胜可敬的对手 yeah~
+What is lost, should level up
+What brings regret, should level up
+What cannot be let go, should level up yeah~
 
-坚持信念是我的所有
-抵达心中的辽阔 yeah~
+The light of the sanctuary
+Guiding the direction oh~
+Overcoming the catastrophe
+The dawn grows brighter oh~
 
-有失去的 该进阶的
-有遗憾的 该进阶的
-放不下的 该进阶的 yeah~
+Hope perished because of struggle
+Asking for nothing more, hence becoming free
+A lonely hero against the wind
+Eager to anchor, yet unable to speak out
 
-圣所的光芒
-指引方向 oh~
+Faint and subtle silence
+Revealing a hint of bitterness
+May you never be deeply hurt again
+Don't fall asleep with tears anymore
 
-跨越了浩劫
-曙光渐亮 oh~
+In this winding and turning world
+Answers are not always absolute
+Wounds become grand because of love
+Let us level up together in sync
 
-希望因挣扎破灭了
-再别无所求 于是自由
+The strength of rebirth comes from the true self
+Overcoming respectable opponents yeah~
+Holding onto conviction is all that I own
+Reaching the vast expanse within the heart yeah~
 
-逆着风孤独的英雄
-也渴望停泊 可说不出口
+What is lost, should level up
+What brings regret, should level up
+What cannot be let go, should level up yeah~
 
-隐隐约约的沉默
-透露一丝丝苦涩
-愿你不再被伤透
-别再带着泪入睡
-
-曲曲折折的世界
-答案不一定绝对
-伤口因为爱壮烈
-让我们同步进阶
-
-重生的力量来自真我
-战胜可敬的对手 yeah~
-
-坚持信念是我的所有
-抵达心中的辽阔 yeah~
-
-有失去的 该进阶的
-有遗憾的 该进阶的
-放不下的 该进阶的 yeah~
-
-圣所的光芒
-指引方向 oh~
-
-跨越了浩劫
-曙光渐亮 oh~
-```
+The light of the sanctuary
+Guiding the direction oh~
+Overcoming the catastrophe
+The dawn grows brighter oh~

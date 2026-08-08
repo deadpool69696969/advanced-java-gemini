@@ -1,25 +1,24 @@
-# Redis 生产部署方案
+# Redis Production Deployment Strategy
 
-## 面试题
+## Interview Question
 
-生产环境中的 Redis 是怎么部署的？
+How is Redis deployed in your production environment?
 
-## 面试官心理分析
+## Interviewer Intent
 
-看看你了解不了解你们公司的 Redis 生产集群的部署架构，如果你不了解，那么确实你就很失职了，你的 Redis 是主从架构？集群架构？用了哪种集群方案？有没有做高可用保证？有没有开启持久化机制确保可以进行数据恢复？线上 Redis 给几个 G 的内存？设置了哪些参数？压测后你们 Redis 集群承载多少 QPS？
+The interviewer wants to verify whether you understand the deployment architecture of your company's production Redis infrastructure. Key questions include: Is it master-replica or clustered? Which clustering solution is used? How is high availability ensured? Is persistence enabled for disaster recovery? How much memory is allocated to Redis instances? What parameters are tuned? What QPS did stress testing yield?
 
-兄弟，这些你必须是门儿清的，否则你确实是没好好思考过。
+Engineers operating production systems should have clear answers to these operational details.
 
-## 面试题剖析
+## Deep Dive & Analysis
 
-Redis cluster，10 台机器，5 台机器部署了 Redis 主实例，另外 5 台机器部署了 Redis 的从实例，每个主实例挂了一个从实例，5 个节点对外提供读写服务，每个节点的读写高峰 QPS 可能可以达到每秒 5 万，5 台机器最多是 25 万读写请求每秒。
+A typical production setup:
 
-机器是什么配置？32G 内存+ 8 核 CPU + 1T 磁盘，但是分配给 Redis 进程的是 10g 内存，一般线上生产环境，Redis 的内存尽量不要超过 10g，超过 10g 可能会有问题。
+- **Redis Cluster Architecture**: 10 instances across 10 machines—5 primary nodes paired with 5 replica nodes (1 replica per primary). All 5 primaries serve read/write traffic.
+- **Throughput**: Peak QPS can reach ~50,000 requests per second per node, providing a total aggregate throughput of up to 250,000 QPS across 5 primary nodes.
+- **Hardware Specs**: 32 GB RAM + 8 CPU cores + 1 TB SSD per node. Up to 10 GB RAM is allocated per Redis process (keeping individual Redis process memory under 10 GB prevents long fork latencies during snapshotting).
+- **Capacity**: 5 active primary nodes provide 50 GB total memory.
+- **High Availability**: Each primary node has a dedicated replica. Automatic failover triggers Sentinel or Cluster promotion if a primary goes down.
+- **Data Footprint**: E-commerce product catalog data (~10 KB per record). 100 records = 1 MB; 100,000 records = 1 GB. Holding 2,000,000 product items in memory consumes ~20 GB (<50% of available cluster capacity). Peak throughput averages ~3,500 requests/sec.
 
-5 台机器对外提供读写，一共有 50g 内存。
-
-因为每个主实例都挂了一个从实例，所以是高可用的，任何一个主实例宕机，都会自动故障迁移，Redis 从实例会自动变成主实例继续提供读写服务。
-
-你往内存里写的是什么数据？每条数据的大小是多少？商品数据，每条数据是 10kb。100 条数据是 1mb，10 万条数据是 1g。常驻内存的是 200 万条商品数据，占用内存是 20g，仅仅不到总内存的 50%。目前高峰期每秒就是 3500 左右的请求量。
-
-其实大型的公司，会有基础架构的 team 负责缓存集群的运维。
+In larger enterprises, dedicated infrastructure team members manage and operate Redis cluster infrastructure.
