@@ -1,24 +1,25 @@
-# 如何按照 query 的频度排序？
+# How to Sort Queries by Frequency?
 
-## 题目描述
+## Problem Description
 
-有 10 个文件，每个文件大小为 1G，每个文件的每一行存放的都是用户的 query，每个文件的 query 都可能重复。要求按照 query 的频度排序。
+Given 10 files of 1 GB each. Each line in every file contains a search query string. Queries can be duplicated across files. Sort all queries by their occurrence frequency.
 
-## 解答思路
+## Solution Approach
 
-如果 query 的重复度比较大，可以考虑一次性把所有 query 读入内存中处理；如果 query 的重复率不高，那么可用内存不足以容纳所有的 query，这时候就需要采用分治法或其他的方法来解决。
+### Method 1: HashMap (If unique queries fit in RAM)
 
-### 方法一：HashMap 法
+If queries have high duplication (i.e., unique query count is relatively small), read all query lines into an in-memory `HashMap<String, Integer>` (query -> count), then sort the entries by frequency.
 
-如果 query 重复率高，说明不同 query 总数比较小，可以考虑把所有的 query 都加载到内存中的 HashMap 中。接着就可以按照 query 出现的次数进行排序。
+### Method 2: Divide and Conquer + External Merge Sort (If unique queries exceed RAM)
 
-### 方法二：分治法
+If unique queries exceed memory limits:
 
-分治法需要根据数据量大小以及可用内存的大小来确定问题划分的规模。对于这道题，可以顺序遍历 10 个文件中的 query，通过 Hash 函数 `hash(query) % 10` 把这些 query 划分到 10 个小文件中。之后对每个小文件使用 HashMap 统计 query 出现次数，根据次数排序并写入到另外一个单独文件中。
+1. **Hash Partitioning**: Read all 10 files. For each query, compute `hash(query) % 10` to dispatch it into one of 10 sub-files. All identical queries will end up in the exact same sub-file.
+2. **Local Sorting**: Process each sub-file individually. Count query frequencies using a `HashMap`, sort the unique queries by frequency, and write out sorted (query, count) pairs to disk.
+3. **External Merge Sort**: Merge the sorted sub-files using k-way external merge sort based on frequency.
 
-接着对所有文件按照 query 的次数进行排序，这里可以使用归并排序（由于无法把所有 query 都读入内存，因此需要使用外排序）。
+## Summary
 
-## 方法总结
+- **Fits in RAM**: Load into `HashMap` and sort directly.
+- **Exceeds RAM**: Hash partition into sub-files, sort each sub-file locally, and combine using **External Merge Sort**.
 
--   内存若够，直接读入进行排序；
--   内存不够，先划分为小文件，小文件排好序后，整理使用外排序进行归并。

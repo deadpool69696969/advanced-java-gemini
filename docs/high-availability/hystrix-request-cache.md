@@ -1,32 +1,32 @@
-# 基于 request cache 请求缓存技术优化批量商品数据查询接口
+# Optimizing Batch Product Data Query Interfaces Using Request Cache Technology
 
-Hystrix command 执行时 8 大步骤第三步，就是检查 Request cache 是否有缓存。
+The third step in the eight major steps of Hystrix command execution is checking whether the Request Cache has a cache hit.
 
-首先，有一个概念，叫做 Request Context 请求上下文，一般来说，在一个 web 应用中，如果我们用到了 Hystrix，我们会在一个 filter 里面，对每一个请求都施加一个请求上下文。就是说，每一次请求，就是一次请求上下文。然后在这次请求上下文中，我们会去执行 N 多代码，调用 N 多依赖服务，有的依赖服务可能还会调用好几次。
+First, let's introduce a concept called **Request Context**. Generally speaking, in a web application utilizing Hystrix, we use a filter to establish a request context for every incoming HTTP request. In other words, a single request corresponds to a single request context. Within this request context, we execute numerous pieces of code and invoke various downstream dependency services, some of which might even be called multiple times.
 
-在一次请求上下文中，如果有多个 command，参数都是一样的，调用的接口也是一样的，而结果可以认为也是一样的。那么这个时候，我们可以让第一个 command 执行返回的结果缓存在内存中，然后这个请求上下文后续的其它对这个依赖的调用全部从内存中取出缓存结果就可以了。
+During a single request context, if multiple commands are executed with identical parameters and target the same interface, their results can be considered equivalent. In this scenario, we can cache the execution result of the first command in memory, allowing subsequent calls to that dependency within the same request context to retrieve the result directly from the memory cache.
 
-这样的话，好处在于不用在一次请求上下文中反复多次执行一样的 command，**避免重复执行网络请求，提升整个请求的性能**。
+The benefit of this approach is that it eliminates the need to repeatedly execute the exact same command within a single request context, **preventing redundant network requests and improving overall request performance**.
 
-举个栗子。比如说我们在一次请求上下文中，请求获取 productId 为 1 的数据，第一次缓存中没有，那么会从商品服务中获取数据，返回最新数据结果，同时将数据缓存在内存中。后续同一次请求上下文中，如果还有获取 productId 为 1 的数据的请求，直接从缓存中取就好了。
+To give an example: suppose we make a request to fetch data for `productId` equal to `1`. Since there is no cache during the first invocation, the data is fetched from the product service, returning the latest results while simultaneously caching them in memory. If subsequent requests within the same request context ask for data where `productId` equals `1`, the data is retrieved directly from the cache.
 
 ![hystrix-request-cache](./images/hystrix-request-cache.png)
 
-HystrixCommand 和 HystrixObservableCommand 都可以指定一个缓存 key，然后 Hystrix 会自动进行缓存，接着在同一个 request context 内，再次访问的话，就会直接取用缓存。
+Both `HystrixCommand` and `HystrixObservableCommand` allow you to specify a cache key, enabling Hystrix to handle caching automatically. Subsequently, any repeated accesses within the same request context will directly fetch from the cache.
 
-下面，我们结合一个具体的**业务场景**，来看一下如何使用 request cache 请求缓存技术。当然，以下代码只作为一个基本的 Demo 而已。
+Next, let's look at how to use request cache technology in combination with a specific **business scenario**. Of course, the following code serves only as a basic demo.
 
-现在，假设我们要做一个**批量查询商品数据**的接口，在这个里面，我们是用 HystrixCommand 一次性批量查询多个商品 id 的数据。但是这里有个问题，如果说 Nginx 在本地缓存失效了，重新获取一批缓存，传递过来的 productIds 都没有进行去重，比如 `productIds=1,1,1,2,2`，那么可能说，商品 id 出现了重复，如果按照我们之前的业务逻辑，可能就会重复对 productId=1 的商品查询三次，productId=2 的商品查询两次。
+Suppose we need to implement a **batch product data query** interface. In this implementation, we use a `HystrixCommand` to query data for multiple product IDs in a single batch. However, a potential issue arises: if the local Nginx cache expires and a new batch of cache data is fetched, the passed `productIds` might not be deduplicated—for example, `productIds=1,1,1,2,2`. This means duplicate product IDs may appear. Under our previous business logic, this would result in querying the product with `productId=1` three times and `productId=2` twice.
 
-我们对批量查询商品数据的接口，可以用 request cache 做一个优化，就是说一次请求，就是一次 request context，对相同的商品查询只执行一次，其余重复的都走 request cache。
+We can optimize this batch product query interface using request cache. That is, a single web request equals a single request context, ensuring that identical product queries are executed only once, while all subsequent duplicate queries are served from the request cache.
 
-## 实现 Hystrix 请求上下文过滤器并注册
+## Implementing and Registering the Hystrix Request Context Filter
 
-定义 HystrixRequestContextFilter 类，实现 Filter 接口。
+Define the `HystrixRequestContextFilter` class by implementing the `Filter` interface.
 
 ```java
 /**
- * Hystrix 请求上下文过滤器
+ * Hystrix Request Context Filter
  */
 public class HystrixRequestContextFilter implements Filter {
 
@@ -54,7 +54,7 @@ public class HystrixRequestContextFilter implements Filter {
 }
 ```
 
-然后将该 filter 对象注册到 SpringBoot Application 中。
+Next, register this filter object in the Spring Boot application.
 
 ```java
 @SpringBootApplication
@@ -73,9 +73,9 @@ public class EshopApplication {
 }
 ```
 
-## command 重写 getCacheKey() 方法
+## Overriding the `getCacheKey()` Method in the Command
 
-在 GetProductInfoCommand 中，重写 getCacheKey() 方法，这样的话，每一次请求的结果，都会放在 Hystrix 请求上下文中。下一次同一个 productId 的数据请求，直接取缓存，无须再调用 run() 方法。
+Override the `getCacheKey()` method in `GetProductInfoCommand`. This ensures that the result of each request is placed into the Hystrix request context. Subsequent requests for data with the same `productId` will read directly from the cache without invoking the `run()` method again.
 
 ```java
 public class GetProductInfoCommand extends HystrixCommand<ProductInfo> {
@@ -94,14 +94,14 @@ public class GetProductInfoCommand extends HystrixCommand<ProductInfo> {
     protected ProductInfo run() {
         String url = "http://localhost:8081/getProductInfo?productId=" + productId;
         String response = HttpClientUtils.sendGetRequest(url);
-        System.out.println("调用接口查询商品数据，productId=" + productId);
+        System.out.println("Calling interface to query product data, productId=" + productId);
         return JSONObject.parseObject(response, ProductInfo.class);
     }
 
     /**
-     * 每次请求的结果，都会放在Hystrix绑定的请求上下文上
+     * The result of each request is bound to the Hystrix request context
      *
-     * @return cacheKey 缓存key
+     * @return cacheKey the cache key
      */
     @Override
     public String getCacheKey() {
@@ -109,9 +109,9 @@ public class GetProductInfoCommand extends HystrixCommand<ProductInfo> {
     }
 
     /**
-     * 将某个商品id的缓存清空
+     * Clears the cache for a specific product ID
      *
-     * @param productId 商品id
+     * @param productId product ID
      */
     public static void flushCache(Long productId) {
         HystrixRequestCache.getInstance(KEY,
@@ -120,32 +120,32 @@ public class GetProductInfoCommand extends HystrixCommand<ProductInfo> {
 }
 ```
 
-这里写了一个 flushCache() 方法，用于我们开发手动删除缓存。
+A `flushCache()` method is provided here for manual cache eviction during development.
 
-## controller 调用 command 查询商品信息
+## Invoking the Command in the Controller to Query Product Information
 
-在一次 web 请求上下文中，传入商品 id 列表，查询多条商品数据信息。对于每个 productId，都创建一个 command。
+Within a single web request context, pass in a list of product IDs to query multiple product data records. A command is created for each `productId`.
 
-如果 id 列表没有去重，那么重复的 id，第二次查询的时候就会直接走缓存。
+If the ID list is not deduplicated, the second query for any duplicate IDs will directly hit the cache.
 
 ```java
 @Controller
 public class CacheController {
 
     /**
-     * 一次性批量查询多条商品数据的请求
+     * Batch request to query multiple product data records at once
      *
-     * @param productIds 以,分隔的商品id列表
-     * @return 响应状态
+     * @param productIds comma-separated list of product IDs
+     * @return response status
      */
     @RequestMapping("/getProductInfos")
     @ResponseBody
     public String getProductInfos(String productIds) {
         for (String productId : productIds.split(",")) {
-            // 对每个productId，都创建一个command
+            // Create a command for each productId
             GetProductInfoCommand getProductInfoCommand = new GetProductInfoCommand(Long.valueOf(productId));
             ProductInfo productInfo = getProductInfoCommand.execute();
-            System.out.println("是否是从缓存中取的结果：" + getProductInfoCommand.isResponseFromCache());
+            System.out.println("Is the result fetched from cache: " + getProductInfoCommand.isResponseFromCache());
         }
 
         return "success";
@@ -153,33 +153,33 @@ public class CacheController {
 }
 ```
 
-## 发起请求
+## Initiating the Request
 
-调用接口，查询多个商品的信息。
+Call the interface to query information for multiple products.
 
 ```
 http://localhost:8080/getProductInfos?productIds=1,1,1,2,2,5
 ```
 
-在控制台，我们可以看到以下结果。
+In the console, we can observe the following output:
 
 ```
-调用接口查询商品数据，productId=1
-是否是从缓存中取的结果：false
-是否是从缓存中取的结果：true
-是否是从缓存中取的结果：true
-调用接口查询商品数据，productId=2
-是否是从缓存中取的结果：false
-是否是从缓存中取的结果：true
-调用接口查询商品数据，productId=5
-是否是从缓存中取的结果：false
+Calling interface to query product data, productId=1
+Is the result fetched from cache: false
+Is the result fetched from cache: true
+Is the result fetched from cache: true
+Calling interface to query product data, productId=2
+Is the result fetched from cache: false
+Is the result fetched from cache: true
+Calling interface to query product data, productId=5
+Is the result fetched from cache: false
 ```
 
-第一次查询 productId=1 的数据，会调用接口进行查询，不是从缓存中取结果。而随后再出现查询 productId=1 的请求，就直接取缓存了，这样的话，效率明显高很多。
+The first query for `productId=1` invokes the underlying interface, meaning it is not fetched from the cache. Subsequent requests for `productId=1` are retrieved directly from the cache, significantly increasing efficiency.
 
-## 删除缓存
+## Evicting the Cache
 
-我们写一个 UpdateProductInfoCommand，在更新商品信息之后，手动调用之前写的 flushCache()，手动将缓存删除。
+We write an `UpdateProductInfoCommand` that manually invokes the previously defined `flushCache()` method to clear the cache after updating product information.
 
 ```java
 public class UpdateProductInfoCommand extends HystrixCommand<Boolean> {
@@ -193,14 +193,14 @@ public class UpdateProductInfoCommand extends HystrixCommand<Boolean> {
 
     @Override
     protected Boolean run() throws Exception {
-        // 这里执行一次商品信息的更新
+        // Execute product information update here
         // ...
 
-        // 然后清空缓存
+        // Then clear the cache
         GetProductInfoCommand.flushCache(productId);
         return true;
     }
 }
 ```
 
-这样，以后查询该商品的请求，第一次就会走接口调用去查询最新的商品信息。
+As a result, subsequent requests to query this product will trigger an interface call to retrieve the latest product information on their first invocation.

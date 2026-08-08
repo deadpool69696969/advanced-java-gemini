@@ -1,124 +1,124 @@
-# 为什么使用消息队列？
+# Why Use Message Queues?
 
-## 面试题
+## Interview Questions
 
--   为什么使用消息队列？
--   消息队列有什么优点和缺点？
--   Kafka、ActiveMQ、RabbitMQ、RocketMQ 都有什么区别，以及适合哪些场景？
+- Why use message queues?
+- What are the pros and cons of message queues?
+- What are the differences between Kafka, ActiveMQ, RabbitMQ, and RocketMQ, and what scenarios are they suitable for?
 
-## 面试官心理分析
+## Interviewer Psychology Analysis
 
-其实面试官主要是想看看：
+Actually, the interviewer mainly wants to figure out:
 
--   **第一**，你知不知道你们系统里为什么要用消息队列这个东西？
+- **First**, do you know why message queues are being used in your system?
 
-    不少候选人，说自己项目里用了 Redis、MQ，但是其实他并不知道自己为什么要用这个东西。其实说白了，就是为了用而用，或者是别人设计的架构，他从头到尾都没思考过。
+    Many candidates claim they use Redis and MQ in their projects, but they actually don't know why they need them. To put it bluntly, they use them just for the sake of using them, or it was part of someone else's architecture, and they have never thought about it from start to finish.
 
-    没有对自己的架构问过为什么的人，一定是平时没有思考的人，面试官对这类候选人印象通常很不好。因为面试官担心你进了团队之后只会木头木脑的干呆活儿，不会自己思考。
+    Candidates who have never questioned their own architecture are certainly those who fail to think critically in their daily work. Interviewers usually have a very poor impression of such candidates because they worry that once you join the team, you will just mechanically perform mindless tasks without thinking for yourself.
 
--   **第二**，你既然用了消息队列这个东西，你知不知道用了有什么好处&坏处？
+- **Second**, since you use a message queue, do you know the pros and cons of using it?
 
-    你要是没考虑过这个，那你盲目弄个 MQ 进系统里，后面出了问题你是不是就自己溜了给公司留坑？你要是没考虑过引入一个技术可能存在的弊端和风险，面试官把这类候选人招进来了，基本可能就是挖坑型选手。就怕你干 1 年挖一堆坑，自己跳槽了，给公司留下无穷后患。
+    If you haven't considered this, and you blindly introduce an MQ into the system, what happens when something goes wrong later? Do you just slip away and leave a mess (technical debt) for the company? If a candidate fails to consider the potential drawbacks and risks of introducing a technology, the interviewer will view them as a "landmine planter." The biggest fear is that you plant a bunch of landmines over the course of a year, jump ship, and leave the company with endless future troubles.
 
--   **第三**，既然你用了 MQ，可能是某一种 MQ，那么你当时做没做过调研？
+- **Third**, since you are using an MQ (perhaps a specific one), did you do any research at the time?
 
-    你别傻乎乎的自己拍脑袋看个人喜好就瞎用了一个 MQ，比如 Kafka，甚至都从没调研过业界流行的 MQ 到底有哪几种。每一个 MQ 的优点和缺点是什么。每一个 MQ **没有绝对的好坏**，但是就是看用在哪个场景可以**扬长避短，利用其优势，规避其劣势**。
+    You shouldn't just blindly make a subjective choice based on personal preference and use a random MQ like Kafka, without ever researching the mainstream MQs in the industry and understanding the pros and cons of each. **No MQ is absolutely good or bad**; it all depends on the scenario, **leveraging its strengths and avoiding its weaknesses**.
 
-    如果是一个不考虑技术选型的候选人招进了团队，leader 交给他一个任务，去设计个什么系统，他在里面用一些技术，可能都没考虑过选型，最后选的技术可能并不一定合适，一样是留坑。
+    If a candidate who doesn't consider technological selection is recruited into a team, and the leader assigns them a task to design a system, the technologies they use might not have been evaluated for suitability, which once again leaves behind hidden technical debt.
 
-## 面试题剖析
+## Interview Question Breakdown
 
-### 为什么使用消息队列
+### Why Use Message Queues
 
-其实就是问问你消息队列都有哪些使用场景，然后你项目里具体是什么场景，说说你在这个场景里用消息队列是什么？
+This is essentially asking about the use cases for message queues, what your specific project scenario is, and how you apply message queues in that scenario.
 
-面试官问你这个问题，**期望的一个回答**是说，你们公司有个什么**业务场景**，这个业务场景有个什么技术挑战，如果不用 MQ 可能会很麻烦，但是你现在用了 MQ 之后带给了你很多的好处。
+When an interviewer asks you this question, the **expected answer** is that your company had a specific **business scenario**, this scenario presented a certain technical challenge, and without an MQ it would have been very troublesome, but introducing an MQ brought you many benefits.
 
-先说一下消息队列常见的使用场景吧，其实场景有很多，但是比较核心的有 3 个：**解耦**、**异步**、**削峰**。
+Let's first talk about the common use cases for message queues. There are many scenarios, but the three most core ones are: **Decoupling**, **Asynchronous Processing**, and **Traffic Shaping (Load Leveling)**.
 
-#### 解耦
+#### Decoupling
 
-看这么个场景。A 系统发送数据到 BCD 三个系统，通过接口调用发送。如果 E 系统也要这个数据呢？那如果 D 系统现在不需要了呢？A 系统负责人几乎崩溃......
+Consider this scenario: System A sends data to Systems B, C, and D via interface calls. What if System E also needs this data? What if System D no longer needs it? The owner of System A is on the verge of a breakdown...
 
 ![mq-1](./images/mq-1.png)
 
-在这个场景中，A 系统跟其它各种乱七八糟的系统严重耦合，A 系统产生一条比较关键的数据，很多系统都需要 A 系统将这个数据发送过来。A 系统要时时刻刻考虑 BCDE 四个系统如果挂了该咋办？要不要重发，要不要把消息存起来？头发都白了啊！
+In this scenario, System A is tightly coupled with various messy systems. System A generates a piece of critical data, and many systems require System A to send this data over. System A has to constantly worry: what if Systems B, C, D, and E go down? Should it resend the data? Should it persist the messages? This is enough to turn your hair gray!
 
-如果使用 MQ，A 系统产生一条数据，发送到 MQ 里面去，哪个系统需要数据自己去 MQ 里面消费。如果新系统需要数据，直接从 MQ 里消费即可；如果某个系统不需要这条数据了，就取消对 MQ 消息的消费即可。这样下来，A 系统压根儿不需要去考虑要给谁发送数据，不需要维护这个代码，也不需要考虑人家是否调用成功、失败超时等情况。
+If an MQ is used, System A generates a piece of data and sends it to the MQ. Whichever system needs the data can consume it directly from the MQ. If a new system needs the data, it simply consumes it from the MQ; if a certain system no longer needs the data, it just unsubscribes from the MQ messages. As a result, System A doesn't need to worry about who to send data to, doesn't need to maintain that code, and doesn't need to care whether the other party succeeds, fails, or times out.
 
 ![mq-2](./images/mq-2.png)
 
-**总结**：通过一个 MQ，Pub/Sub 发布订阅消息这么一个模型，A 系统就跟其它系统彻底解耦了。
+**Summary**: Through an MQ and a Pub/Sub (Publish-Subscribe) messaging model, System A is completely decoupled from other systems.
 
-**面试技巧**：你需要去考虑一下你负责的系统中是否有类似的场景，就是一个系统或者一个模块，调用了多个系统或者模块，互相之间的调用很复杂，维护起来很麻烦。但是其实这个调用是不需要直接同步调用接口的，如果用 MQ 给它异步化解耦，也是可以的，你就需要去考虑在你的项目里，是不是可以运用这个 MQ 去进行系统的解耦。在简历中体现出来这块东西，用 MQ 作解耦。
+**Interview Tips**: You need to consider whether there are similar scenarios in the systems you are responsible for—such as a system or module calling multiple other systems or modules, resulting in complex inter-calls and difficult maintenance. However, these calls actually do not require synchronous interface invocation. If you can use an MQ to asynchronously decouple them, you should evaluate whether you can apply an MQ for system decoupling in your project. Reflect this decoupling usage of MQ in your resume.
 
-#### 异步
+#### Asynchronous Processing
 
-再来看一个场景，A 系统接收一个请求，需要在自己本地写库，还需要在 BCD 三个系统写库，自己本地写库要 3ms，BCD 三个系统分别写库要 300ms、450ms、200ms。最终请求总延时是 3 + 300 + 450 + 200 = 953ms，接近 1s，用户感觉搞个什么东西，慢死了慢死了。用户通过浏览器发起请求，等待个 1s，这几乎是不可接受的。
+Let's look at another scenario: System A receives a request, and needs to write to its local database as well as to the databases of Systems B, C, and D. Writing to its local database takes 3ms, while writing to Systems B, C, and D takes 300ms, 450ms, and 200ms respectively. The total request latency is $3 + 300 + 450 + 200 = 953\text{ms}$, which is close to 1 second. The user feels that whatever operation they are performing is excruciatingly slow. Waiting 1 second for a request triggered via a browser is almost unacceptable.
 
 ![mq-3](./images/mq-3.png)
 
-一般互联网类的企业，对于用户直接的操作，一般要求是每个请求都必须在 200 ms 以内完成，对用户几乎是无感知的。
+In general internet enterprises, direct user operations are expected to complete within 200ms so that they are virtually imperceptible to the user.
 
-如果**使用 MQ**，那么 A 系统连续发送 3 条消息到 MQ 队列中，假如耗时 5ms，A 系统从接受一个请求到返回响应给用户，总时长是 3 + 5 = 8ms，对于用户而言，其实感觉上就是点个按钮，8ms 以后就直接返回了，爽！网站做得真好，真快！
+If **an MQ is used**, System A continuously sends 3 messages to the MQ queue, which takes say 5ms. The total duration from System A receiving a request to returning a response to the user is $3 + 5 = 8\text{ms}$. To the user, it feels like clicking a button and getting an instant response 8ms later—fantastic! The website is so well-made and fast!
 
 ![mq-4](./images/mq-4.png)
 
-#### 削峰
+#### Traffic Shaping (Load Leveling)
 
-每天 0:00 到 12:00，A 系统风平浪静，每秒并发请求数量就 50 个。结果每次一到 12:00 ~ 13:00 ，每秒并发请求数量突然会暴增到 5k+ 条。但是系统是直接基于 MySQL 的，大量的请求涌入 MySQL，每秒钟对 MySQL 执行约 5k 条 SQL。
+Every day from 0:00 to 12:00, System A is calm, with a concurrent request rate of only 50 requests per second. However, every time between 12:00 and 13:00, the concurrent request rate suddenly surges to over 5,000 requests per second. Since the system interacts directly with MySQL, a massive influx of requests hits MySQL, executing approximately 5,000 SQL queries per second.
 
-一般的 MySQL，扛到每秒 2k 个请求就差不多了，如果每秒请求到 5k 的话，可能就直接把 MySQL 给打死了，导致系统崩溃，用户也就没法再使用系统了。
+A typical MySQL setup can handle at most around 2,000 requests per second. If hit with 5,000 requests per second, it might crash MySQL directly, bringing down the system and leaving users unable to use it.
 
-但是高峰期一过，到了下午的时候，就成了低峰期，可能也就 1w 的用户同时在网站上操作，每秒中的请求数量可能也就 50 个请求，对整个系统几乎没有任何的压力。
+However, once the peak hour passes and afternoon arrives, it becomes a low-traffic period. With perhaps 10,000 users operating on the website simultaneously, the request rate drops to about 50 requests per second, putting virtually zero pressure on the entire system.
 
 ![mq-5](./images/mq-5.png)
 
-如果使用 MQ，每秒 5k 个请求写入 MQ，A 系统每秒钟最多处理 2k 个请求，因为 MySQL 每秒钟最多处理 2k 个。A 系统从 MQ 中慢慢拉取请求，每秒钟就拉取 2k 个请求，不要超过自己每秒能处理的最大请求数量就 ok，这样下来，哪怕是高峰期的时候，A 系统也绝对不会挂掉。而 MQ 每秒钟 5k 个请求进来，就 2k 个请求出去，结果就导致在中午高峰期（1 个小时），可能有几十万甚至几百万的请求积压在 MQ 中。
+If an MQ is used, 5,000 requests per second are written to the MQ, while System A processes at most 2,000 requests per second because MySQL can only handle a maximum of 2,000 per second. System A slowly pulls requests from the MQ at a rate of 2,000 requests per second, staying within its maximum processing capacity. As a result, even during peak hours, System A will never crash. With 5,000 requests entering the MQ per second and 2,000 requests leaving it, this results in hundreds of thousands or even millions of requests being backlogged in the MQ during the noon peak hour (lasting 1 hour).
 
 ![mq-6](./images/mq-6.png)
 
-这个短暂的高峰期积压是 ok 的，因为高峰期过了之后，每秒钟就 50 个请求进 MQ，但是 A 系统依然会按照每秒 2k 个请求的速度在处理。所以说，只要高峰期一过，A 系统就会快速将积压的消息给解决掉。
+This brief backlog during peak hours is completely fine because once the peak hour passes, only 50 requests enter the MQ per second, while System A continues processing at a steady rate of 2,000 requests per second. Therefore, as soon as the peak period passes, System A quickly clears the backlogged messages.
 
-### 消息队列有什么优缺点
+### What Are the Pros and Cons of Message Queues?
 
-优点上面已经说了，就是**在特殊场景下有其对应的好处**，**解耦**、**异步**、**削峰**。
+The advantages have already been mentioned above: **they bring corresponding benefits in special scenarios**, namely **decoupling**, **asynchronous processing**, and **traffic shaping**.
 
-缺点有以下几个：
+The disadvantages are as follows:
 
--   系统可用性降低
+- Reduced System Availability
 
-    系统引入的外部依赖越多，越容易挂掉。本来你就是 A 系统调用 BCD 三个系统的接口就好了，ABCD 四个系统还好好的，没啥问题，你偏加个 MQ 进来，万一 MQ 挂了咋整？MQ 一挂，整套系统崩溃，你不就完了？如何保证消息队列的高可用，可以[点击这里查看](./how-to-ensure-high-availability-of-message-queues.md)。
+    The more external dependencies a system introduces, the easier it is to break. Originally, System A just called the interfaces of Systems B, C, and D, and all four systems were running fine without issues. You just had to go and add an MQ into the mix. What happens if the MQ goes down? If the MQ goes down, the entire system collapses, and you're done for! To learn how to ensure high availability of message queues, you can [click here](./how-to-ensure-high-availability-of-message-queues.md).
 
--   系统复杂度提高
+- Increased System Complexity
 
-    硬生生加个 MQ 进来，你怎么[保证消息没有重复消费](./how-to-ensure-that-messages-are-not-repeatedly-consumed.md)？怎么[处理消息丢失的情况](./how-to-ensure-the-reliable-transmission-of-messages.md)？怎么保证消息传递的顺序性？头大头大，问题一大堆，痛苦不已。
+    By forcefully injecting an MQ, how do you [ensure that messages are not consumed repeatedly](./how-to-ensure-that-messages-are-not-repeatedly-consumed.md)? How do you [handle message loss scenarios](./how-to-ensure-the-reliable-transmission-of-messages.md)? How do you guarantee the order of message delivery? It's a massive headache with a mountain of problems causing endless distress.
 
--   一致性问题
+- Consistency Issues
 
-    A 系统处理完了直接返回成功了，人都以为你这个请求就成功了；但是问题是，要是 BCD 三个系统那里，BD 两个系统写库成功了，结果 C 系统写库失败了，咋整？你这数据就不一致了。
+    System A finishes processing and immediately returns success, making everyone think the request succeeded. However, the problem is: what if Systems B, C, and D process the request, but while Systems B and D successfully write to their databases, System C fails to write to its database? Now your data is inconsistent.
 
-    所以消息队列实际是一种非常复杂的架构，你引入它有很多好处，但是也得针对它带来的坏处做各种额外的技术方案和架构来规避掉，做好之后，你会发现，妈呀，系统复杂度提升了一个数量级，也许是复杂了 10 倍。但是关键时刻，用，还是得用的。
+    Therefore, a message queue is actually a very complex architecture. Introducing it brings many benefits, but you also have to implement various extra technical solutions and architectures to mitigate the drawbacks it brings. Once you're done, you'll realize—oh mother of god—the system complexity has increased by an order of magnitude, perhaps 10 times more complex. But when push comes to shove, you still have to use it.
 
-### Kafka、ActiveMQ、RabbitMQ、RocketMQ 有什么优缺点？
+### What Are the Pros and Cons of Kafka, ActiveMQ, RabbitMQ, and RocketMQ?
 
-| 特性                     | ActiveMQ                              | RabbitMQ                                           | RocketMQ                                                                                                              | Kafka                                                                                                                                           |
-| ------------------------ | ------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 单机吞吐量               | 万级，比 RocketMQ、Kafka 低一个数量级 | 同 ActiveMQ                                        | 10 万级，支撑高吞吐                                                                                                   | 10 万级，高吞吐，一般配合大数据类的系统来进行实时数据计算、日志采集等场景                                                                       |
-| topic 数量对吞吐量的影响 |                                       |                                                    | topic 可以达到几百/几千的级别，吞吐量会有较小幅度的下降，这是 RocketMQ 的一大优势，在同等机器下，可以支撑大量的 topic | topic 从几十到几百个时候，吞吐量会大幅度下降，在同等机器下，Kafka 尽量保证 topic 数量不要过多，如果要支撑大规模的 topic，需要增加更多的机器资源 |
-| 时效性                   | ms 级                                 | 微秒级，这是 RabbitMQ 的一大特点，延迟最低         | ms 级                                                                                                                 | 延迟在 ms 级以内                                                                                                                                |
-| 可用性                   | 高，基于主从架构实现高可用            | 同 ActiveMQ                                        | 非常高，分布式架构                                                                                                    | 非常高，分布式，一个数据多个副本，少数机器宕机，不会丢失数据，不会导致不可用                                                                    |
-| 消息可靠性               | 有较低的概率丢失数据                  | 基本不丢                                           | 经过参数优化配置，可以做到 0 丢失                                                                                     | 同 RocketMQ                                                                                                                                     |
-| 功能支持                 | MQ 领域的功能极其完备                 | 基于 erlang 开发，并发能力很强，性能极好，延时很低 | MQ 功能较为完善，还是分布式的，扩展性好                                                                               | 功能较为简单，主要支持简单的 MQ 功能，在大数据领域的实时计算以及日志采集被大规模使用                                                            |
+| Feature | ActiveMQ | RabbitMQ | RocketMQ | Kafka |
+| :--- | :--- | :--- | :--- | :--- |
+| **Single-Node Throughput** | Tens of thousands, one order of magnitude lower than RocketMQ and Kafka | Same as ActiveMQ | 100,000-level, supports high throughput | 100,000-level, high throughput; typically used in big data ecosystems for real-time data computing, log collection, and similar scenarios |
+| **Impact of Topic Count on Throughput** | | | Topics can reach hundreds/thousands with only a minor drop in throughput. This is a major advantage of RocketMQ; under the same hardware, it can support a large number of topics. | When the number of topics ranges from dozens to hundreds, throughput drops significantly. Under the same hardware, Kafka tries to keep the number of topics low; supporting large-scale topics requires adding more machine resources. |
+| **Latency** | Millisecond level | Microsecond level, a major feature of RabbitMQ, lowest latency | Millisecond level | Latency within the millisecond level |
+| **Availability** | High, achieves high availability based on master-slave architecture | Same as ActiveMQ | Extremely high, distributed architecture | Extremely high, distributed, multiple replicas per data item; a few crashed machines will not cause data loss or unavailability |
+| **Message Reliability** | Low probability of data loss | Basically no loss | Can achieve 0 data loss with optimized parameter configuration | Same as RocketMQ |
+| **Feature Support** | Extremely comprehensive features in the MQ domain | Developed in Erlang, strong concurrency capability, excellent performance, very low latency | Relatively comprehensive MQ features, distributed, good scalability | Relatively simple features, mainly supports basic MQ features; heavily used in big data real-time computing and log collection scenarios |
 
-综上，各种对比之后，有如下建议：
+In summary, after various comparisons, here are the recommendations:
 
-一般的业务系统要引入 MQ，最早大家都用 ActiveMQ，但是现在确实大家用的不多了，没经过大规模吞吐量场景的验证，社区也不是很活跃，所以大家还是算了吧，我个人不推荐用这个了。
+When general business systems need to introduce an MQ, everyone used ActiveMQ early on. However, it is indeed rarely used nowadays; it hasn't been validated in large-scale high-throughput scenarios, and the community is not very active. Therefore, everyone should probably skip it—I personally do not recommend using it.
 
-后来大家开始用 RabbitMQ，但是确实 erlang 语言阻止了大量的 Java 工程师去深入研究和掌控它，对公司而言，几乎处于不可控的状态，但是确实人家是开源的，比较稳定的支持，活跃度也高。
+Later, people started using RabbitMQ, but the Erlang language indeed prevents a large number of Java engineers from deeply studying and mastering it. For companies, it remains largely out of control, though it is open source, relatively stable in support, and has high community activity.
 
-不过现在确实越来越多的公司会去用 RocketMQ，确实很不错，毕竟是阿里出品，但社区可能有突然黄掉的风险（目前 RocketMQ 已捐给 [Apache](https://github.com/apache/rocketmq)，但 GitHub 上的活跃度其实不算高）对自己公司技术实力有绝对自信的，推荐用 RocketMQ，否则回去老老实实用 RabbitMQ 吧，人家有活跃的开源社区，绝对不会黄。
+However, an increasing number of companies are now adopting RocketMQ. It is indeed very good, given that it originates from Alibaba, though there is a risk of the community suddenly dying out (currently RocketMQ has been donated to [Apache](https://github.com/apache/rocketmq), but GitHub activity isn't actually that high). If your company has absolute confidence in its technical strength, RocketMQ is recommended; otherwise, go back and honestly use RabbitMQ, which has an active open-source community that definitely won't die out.
 
-所以**中小型公司**，技术实力较为一般，技术挑战不是特别高，用 RabbitMQ 是不错的选择；**大型公司**，基础架构研发实力较强，用 RocketMQ 是很好的选择。
+Therefore, **small and medium-sized enterprises** with moderate technical strength and non-extreme technical challenges will find RabbitMQ to be a great choice. **Large enterprises** with strong infrastructure R&D capabilities will find RocketMQ to be an excellent choice.
 
-如果是**大数据领域**的实时计算、日志采集等场景，用 Kafka 是业内标准的，绝对没问题，社区活跃度很高，绝对不会黄，何况几乎是全世界这个领域的事实性规范。
+For real-time computing and log collection scenarios in the **big data domain**, Kafka is the industry standard and an absolute go-to. Its community activity is extremely high, it will definitely not fade away, and it is practically the de facto standard in this field worldwide.

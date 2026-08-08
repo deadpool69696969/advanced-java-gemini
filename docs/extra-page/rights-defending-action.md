@@ -1,49 +1,51 @@
 <p align="center">
-  <a href="https://github.com/doocs/advanced-java"><img src="./images/advanced-java-doocs-shishan.png" alt="维权行动"></a>
+  <a href="https://github.com/doocs/advanced-java"><img src="./images/advanced-java-doocs-shishan.svg" alt="Rights Defense Action"></a>
 </p>
 
-## 声明
+## Statement
 
-读者朋友们，你们好。[advanced-java](https://github.com/doocs/advanced-java) 项目自创建以来，一直收到很多读者的反馈，也在不断改进、完善内容，只希望可以用心做得更好。然而，网上抄袭、侵权的现象普遍存在，我想，不能任由这种恶劣行为肆虐。
+Dear readers,
 
-因此，在此说明，除了 [doocs/advanced-java](https://github.com/doocs/advanced-java)、“**石杉的架构笔记**”，网上其它平台上如若出现了与本项目内容雷同甚至完全一致的文章，**不注明出处、甚至打着原创的标签忽悠读者**的，欢迎举报，也欢迎在此提供侵权名单，曝光抄袭者，谢谢。
+Since its inception, the [advanced-java](https://github.com/doocs/advanced-java) project has received a wealth of feedback from readers. We have been continuously refining and enhancing its content, with the sole intention of delivering higher-quality material through dedicated effort. However, plagiarism and copyright infringement remain widespread across the internet, and we believe such unacceptable behavior must not be allowed to go unchecked.
 
-希望各位朋友都注重**维护他人知识产权，尊重他人劳动成果**，我们共同构建一个健康的知识分享生态圈。
+Therefore, we hereby state: apart from [doocs/advanced-java](https://github.com/doocs/advanced-java) and "**Shishan's Architecture Notes**", if you encounter articles on any other online platform that contain content substantially similar or identical to this project—**especially those failing to credit the original source or falsely claiming originality to mislead readers**—please feel free to report them. You are also welcome to submit details of infringing content here to expose plagiarists. Thank you for your support.
 
-## 抄袭名单列表
+We hope everyone will **uphold intellectual property rights and respect the hard work of others**, as we work together to build a healthy knowledge-sharing ecosystem.
 
-注：若以下某些链接失效，说明内容已被抄袭者删除，或者已被所在内容平台进行违规清除。
+## Plagiarism Blacklist
 
-### 博客
+Note: If any of the following links become invalid, it means the content has been deleted by the plagiarist or removed by the host platform due to policy violations.
 
-| #   | 文章                                                                                                                                                                    | 抄袭者             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 1   | [如何保证缓存与数据库的双写一致性](https://blog.51cto.com/14230003/2363051)                                                                                             | Java\_老男孩-51CTO |
-| 2   | [了解什么是 redis 的雪崩和穿透？redis 崩溃之后会怎么样？系统该如何应对这种情况？如何处理 redis 的穿透？](https://blog.csdn.net/chang384915878/article/details/86756536) | 你是我的海啸-CSDN  |
-| 3   | [深入 Hystrix 线程池隔离与接口限流](https://blog.csdn.net/u014513171/article/details/93461724)                                                                          | 塔寨村村主任-CSDN  |
-| 4   | [MySQL 面试题](https://jsbintask.cn/2019/02/17/interview/interview-high-concurrency-design/)                                                                            | jsbintask          |
-| 5   | [消息队列面试题](https://blog.51cto.com/13904503/2351522)                                                                                                               | Java 邵先生        |
-| 6   | [高并发架构消息队列面试题解析](https://www.cnblogs.com/yuxiang1/p/10542569.html)                                                                                        | 手留余香-博客园    |
-| 7   | [消息中间件面试题：消息中间件的高可用](https://www.jianshu.com/p/92862edc7c51)                                                                                          | jsbintask-简书     |
-| 8   | [深入 Hystrix 执行时内部原理](https://www.jianshu.com/p/1a14401e219f)                                                                                                   | kevin0016-简书     |
+### Blogs
 
-### 公众号
+| #   | Article                                                                                                                                                                    | Plagiarist         |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1   | [How to Ensure Consistency Between Cache and Database During Dual Writes](https://blog.51cto.com/14230003/2363051)                                                       | Java_OldBoy-51CTO |
+| 2   | [Understanding Redis Cache Avalanche and Penetration: What Happens When Redis Crashes? How to Handle Redis Penetration?](https://blog.csdn.net/chang384915878/article/details/86756536) | YouAreMyTsunami-CSDN |
+| 3   | [In-Depth Look at Hystrix Thread Pool Isolation and API Rate Limiting](https://blog.csdn.net/u014513171/article/details/93461724)                                           | TaizhaiVillageHead-CSDN |
+| 4   | [MySQL Interview Questions](https://jsbintask.cn/2019/02/17/interview/interview-high-concurrency-design/)                                                                            | jsbintask          |
+| 5   | [Message Queue Interview Questions](https://blog.51cto.com/13904503/2351522)                                                                                                               | Java Mr. Shao        |
+| 6   | [Analysis of Message Queue Interview Questions for High-Concurrency Architecture](https://www.cnblogs.com/yuxiang1/p/10542569.html)                                                         | LingeringFragrance-Cnblogs |
+| 7   | [Message Middleware Interview Questions: High Availability of Message Middleware](https://www.jianshu.com/p/92862edc7c51)                                                           | jsbintask-Jianshu     |
+| 8   | [In-Depth Look at Internal Execution Principles of Hystrix](https://www.jianshu.com/p/1a14401e219f)                                                                    | kevin0016-Jianshu     |
 
-| #   | 文章 | 抄袭者 |
-| --- | ---- | ------ |
+### WeChat Official Accounts
 
-### 头条号
+| #   | Article | Plagiarist |
+| --- | ------- | ---------- |
 
-| #   | 文章 | 抄袭者 |
-| --- | ---- | ------ |
+### Toutiao Accounts
 
-### 掘金
+| #   | Article | Plagiarist |
+| --- | ------- | ---------- |
 
-| #   | 文章 | 抄袭者 |
-| --- | ---- | ------ |
+### Juejin
 
-### 知乎
+| #   | Article | Plagiarist |
+| --- | ------- | ---------- |
 
-| #   | 文章                                                                   | 抄袭者            | 备注     |
-| --- | ---------------------------------------------------------------------- | ----------------- | -------- |
-| 1   | [Java 消息队列三道面试题详解！](https://zhuanlan.zhihu.com/p/62739616) | Java 高级架构解析 | 严重抄袭 |
+### Zhihu
+
+| #   | Article                                                                | Plagiarist         | Remarks           |
+| --- | ---------------------------------------------------------------------- | ------------------ | ----------------- |
+| 1   | [Detailed Explanation of Three Java Message Queue Interview Questions!](https://zhuanlan.zhihu.com/p/62739616) | Java Advanced Architecture Analysis | Severe plagiarism |

@@ -1,27 +1,27 @@
-# 什么是微服务？微服务之间是如何独立通讯的？
+# What are Microservices? How Do Microservices Communicate Independently?
 
-## 什么是微服务
+## What are Microservices
 
--   微服务架构是一个分布式系统，按照业务进行划分成为不同的服务单元，解决单体系统性能等不足。
--   微服务是一种架构风格，一个大型软件应用由多个服务单元组成。系统中的服务单元可以单独部署，各个服务单元之间是松耦合的。
+-   A microservices architecture is a distributed system that divides an application into distinct service units based on business capabilities, overcoming the performance limitations and other shortcomings of monolithic systems.
+-   Microservices represent an architectural style in which a large software application is composed of multiple service units. These service units can be deployed independently, and each unit is loosely coupled with the others.
 
-> 微服务概念起源：[Microservices](https://martinfowler.com/articles/microservices.html)
+> Origin of the microservices concept: [Microservices](https://martinfowler.com/articles/microservices.html)
 
-## 微服务之间是如何独立通讯的
+## How Microservices Communicate Independently
 
-### 同步
+### Synchronous Communication
 
-#### REST HTTP 协议
+#### REST HTTP Protocol
 
-REST 请求在微服务中是最为常用的一种通讯方式，它依赖于 HTTP\HTTPS 协议。RESTFUL 的特点是：
+REST requests are the most commonly used communication method in microservices, relying on the HTTP/HTTPS protocols. The characteristics of RESTful services are:
 
-1. 每一个 URI 代表 1 种资源
-2. 客户端使用 GET、POST、PUT、DELETE 4 个表示操作方式的动词对服务端资源进行操作：GET 用来获取资源，POST 用来新建资源（也可以用于更新资源），PUT 用来更新资源，DELETE 用来删除资源
-3. 通过操作资源的表现形式来操作资源
-4. 资源的表现形式是 XML 或者 HTML
-5. 客户端与服务端之间的交互在请求之间是无状态的,从客户端到服务端的每个请求都必须包含理解请求所必需的信息
+1. Every URI represents a single resource.
+2. Clients use four verbs representing operations to act upon server-side resources: `GET` to retrieve resources, `POST` to create resources (and sometimes update them), `PUT` to update resources, and `DELETE` to delete resources.
+3. Resources are manipulated through their representations.
+4. Resource representations are typically in XML or HTML format.
+5. Interactions between the client and server are stateless across requests; every request from the client to the server must contain all the information necessary to understand the request.
 
-举个例子，有一个服务方提供了如下接口：
+For example, a service provider offers the following endpoint:
 
 ```java
 @RestController
@@ -34,7 +34,7 @@ public class RestControllerDemo {
 }
 ```
 
-另外一个服务需要去调用该接口，调用方只需要根据 API 文档发送请求即可获取返回结果。
+Another service needs to invoke this endpoint. The caller simply sends a request according to the API documentation to retrieve the result:
 
 ```java
 @RestController
@@ -51,26 +51,26 @@ public class RestDemo{
 }
 ```
 
-通过这样的方式可以实现服务之间的通讯。
+Services can communicate with each other using this approach.
 
-#### RPC TCP 协议
+#### RPC TCP Protocol
 
-RPC(Remote Procedure Call)远程过程调用，简单的理解是一个节点请求另一个节点提供的服务。它的工作流程是这样的：
+RPC (Remote Procedure Call) can be simply understood as one node requesting a service provided by another node. Its workflow is as follows:
 
-1. 执行客户端调用语句，传送参数
-2. 调用本地系统发送网络消息
-3. 消息传送到远程主机
-4. 服务器得到消息并取得参数
-5. 根据调用请求以及参数执行远程过程（服务）
-6. 执行过程完毕，将结果返回服务器句柄
-7. 服务器句柄返回结果，调用远程主机的系统网络服务发送结果
-8. 消息传回本地主机
-9. 客户端句柄由本地主机的网络服务接收消息
-10. 客户端接收到调用语句返回的结果数据
+1. Execute the client-side call statement and pass parameters.
+2. Call the local system to send a network message.
+3. The message is transmitted to the remote host.
+4. The server receives the message and extracts the parameters.
+5. Execute the remote procedure (service) based on the call request and parameters.
+6. Upon completion of execution, return the result to the server handle.
+7. The server handle returns the result, and invokes the remote host's system network service to send the result back.
+8. The message is transmitted back to the local host.
+9. The client handle receives the message via the local host's network service.
+10. The client receives the result data returned by the call statement.
 
-举个例子。
+Here is an example.
 
-首先需要一个服务端：
+First, you need a server:
 
 ```java
 import java.io.IOException;
@@ -85,7 +85,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * RPC 服务端用来注册远程方法的接口和实现类
+ * RPC Server used to register interfaces and implementation classes for remote methods
  */
 public class RPCServer {
     private static ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
@@ -93,7 +93,7 @@ public class RPCServer {
     private static final ConcurrentHashMap<String, Class> serviceRegister = new ConcurrentHashMap<>();
 
     /**
-     * 注册方法
+     * Register method
      * @param service
      * @param impl
      */
@@ -102,7 +102,7 @@ public class RPCServer {
     }
 
     /**
-     * 启动方法
+     * Start method
      * @param port
      */
     public void start(int port) {
@@ -110,7 +110,7 @@ public class RPCServer {
         try {
             socket = new ServerSocket();
             socket.bind(new InetSocketAddress(port));
-            System.out.println("服务启动");
+            System.out.println("Service started");
             System.out.println(serviceRegister);
             while (true) {
                 executor.execute(new Task(socket.accept()));
@@ -141,14 +141,14 @@ public class RPCServer {
             ObjectOutputStream output = null;
             try {
                 input = new ObjectInputStream(client.getInputStream());
-                // 按照顺序读取对方写过来的内容
+                // Read the content written by the peer in order
                 String serviceName = input.readUTF();
                 String methodName = input.readUTF();
                 Class<?>[] parameterTypes = (Class<?>[]) input.readObject();
                 Object[] arguments = (Object[]) input.readObject();
                 Class serviceClass = serviceRegister.get(serviceName);
                 if (serviceClass == null) {
-                    throw new ClassNotFoundException(serviceName + " 没有找到!");
+                    throw new ClassNotFoundException(serviceName + " not found!");
                 }
                 Method method = serviceClass.getMethod(methodName, parameterTypes);
                 Object result = method.invoke(serviceClass.newInstance(), arguments);
@@ -160,7 +160,7 @@ public class RPCServer {
 
             } finally {
                 try {
-                    // 这里就不写 output!=null才关闭这个逻辑了
+                    // Omitting the output != null check for closing logic here for brevity
                     output.close();
                     input.close();
                     client.close();
@@ -173,10 +173,9 @@ public class RPCServer {
     }
 
 }
-
 ```
 
-其次需要一个客户端：
+Next, you need a client:
 
 ```java
 import java.io.ObjectInputStream;
@@ -188,11 +187,11 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 
 /**
- * RPC 客户端
+ * RPC Client
  */
 public class RPCclient<T> {
     /**
-     * 通过动态代理将参数发送过去到 RPCServer ,RPCserver 返回结果这个方法处理成为正确的实体
+     * Send parameters to RPCServer via dynamic proxy, and process the returned result into the correct entity
      */
     public static <T> T getRemoteProxyObj(final Class<T> service, final InetSocketAddress addr) {
 
@@ -207,7 +206,7 @@ public class RPCclient<T> {
                     socket = new Socket();
                     socket.connect(addr);
 
-                    // 将实体类,参数,发送给远程调用方
+                    // Send the entity class and parameters to the remote caller
                     out = new ObjectOutputStream(socket.getOutputStream());
                     out.writeUTF(service.getSimpleName());
                     out.writeUTF(method.getName());
@@ -230,10 +229,9 @@ public class RPCclient<T> {
     }
 
 }
-
 ```
 
-再来一个测试的远程方法。
+Then, define a remote test method:
 
 ```java
 public interface Tinterface {
@@ -246,10 +244,9 @@ public class TinterfaceImpl implements Tinterface {
         return "send message " + msg;
     }
 }
-
 ```
 
-测试代码如下：
+The test code is as follows:
 
 ```java
 import java.net.InetSocketAddress;
@@ -266,17 +263,16 @@ public class RunTest {
             }
         }).start();
         Tinterface tinterface = RPCclient.getRemoteProxyObj(Tinterface.class, new InetSocketAddress("localhost", 10000));
-        System.out.println(tinterface.send("rpc 测试用例"));
+        System.out.println(tinterface.send("rpc test case"));
 
     }
 }
-
 ```
 
-输出 `send message rpc 测试用例` 。
+Output: `send message rpc test case`.
 
-### 异步
+### Asynchronous Communication
 
-#### 消息中间件
+#### Message Brokers
 
-常见的消息中间件有 Kafka、ActiveMQ、RabbitMQ、RocketMQ ，常见的协议有 AMQP、MQTTP、STOMP、XMPP。这里不对消息队列进行拓展了，具体如何使用还是请移步官网。
+Common message brokers include Kafka, ActiveMQ, RabbitMQ, and RocketMQ, with common protocols being AMQP, MQTT, STOMP, and XMPP. We will not expand further on message queues here; please refer to their official documentation for specific usage details.

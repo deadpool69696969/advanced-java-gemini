@@ -1,25 +1,53 @@
-# 分布式服务接口请求的顺序性如何保证？
+# How to Guarantee Request Sequence in Distributed Systems?
 
-## 面试题
+## Interview Question
 
-分布式服务接口请求的顺序性如何保证？
+How do you guarantee the ordering/sequencing of requests across distributed service interfaces?
 
-## 面试官心理分析
+## Analysis
 
-其实分布式系统接口的调用顺序，也是个问题，一般来说是不用保证顺序的。但是**有时候**可能确实是需要**严格的顺序**保证。给大家举个例子，你服务 A 调用服务 B，先插入再删除。好，结果俩请求过去了，落在不同机器上，可能插入请求因为某些原因执行慢了一些，导致删除请求先执行了，此时因为没数据所以啥效果也没有；结果这个时候插入请求过来了，好，数据插入进去了，那就尴尬了。
+In distributed systems, requests may arrive out of order due to multi-node network latency, parallel thread execution, or load balancing algorithms. For example:
+- **Expected Sequence**: `Create Order (v1) -> Modify Address (v2) -> Cancel Order (v3)`
+- **Actual Out-of-Order Execution**: `Modify Address` or `Cancel Order` executes before `Create Order`, leading to state inconsistency.
 
-本来应该是 “先插入 -> 再删除”，这条数据应该没了，结果现在 “先删除 -> 再插入”，数据还存在，最后你死都想不明白是怎么回事。
+---
 
-所以这都是分布式系统一些很常见的问题。
+## Solutions
 
-## 面试题剖析
+### 1. Consistent Hashing Load Balancing
 
-首先，一般来说，个人建议是，你们从业务逻辑上设计的这个系统最好是不需要这种顺序性的保证，因为一旦引入顺序性保障，比如使用**分布式锁**，会**导致系统复杂度上升**，而且会带来**效率低下**，热点数据压力过大等问题。
+Use a domain routing key (e.g., `order_id`) so that all operations for the exact same entity are routed to the **same backend node**. In Dubbo/Spring Cloud Gateway, configure `ConsistentHash` load balancing.
 
-下面我给个我们用过的方案吧，简单来说，首先你得用 Dubbo 的一致性 hash 负载均衡策略，将比如某一个订单 id 对应的请求都给分发到某个机器上去，接着就是在那个机器上，因为可能还是多线程并发执行的，你可能得立即将某个订单 id 对应的请求扔一个**内存队列**里去，强制排队，这样来确保他们的顺序性。
+### 2. In-Memory Sequential Queues
 
-![distributed-system-request-sequence](./images/distributed-system-request-sequence.png)
+On the target node, map requests by entity ID to a worker thread backed by an in-memory Queue (e.g. `ArrayBlockingQueue`). Ensure single-threaded sequential execution for requests sharing the same key.
 
-但是这样引发的后续问题就很多，比如说要是某个订单对应的请求特别多，造成某台机器成**热点**怎么办？解决这些问题又要开启后续一连串的复杂技术方案...... 曾经这类问题弄的我们头疼不已，所以，还是建议什么呢？
+```
+Client Requests (order_id=1001) 
+  --> Load Balancer (Consistent Hash on order_id) 
+  --> Server Node A 
+  --> Worker Thread (Queue for order_id=1001)
+```
 
-最好是比如说刚才那种，一个订单的插入和删除操作，能不能合并成一个操作，就是一个删除，或者是其它什么，避免这种问题的产生。
+### 3. Distributed Message Queue Partitioning (Kafka / RocketMQ)
+
+Publish sequential messages using the same Sharding Key (`order_id`) to ensure they land on the same **MQ Partition/Queue**. Kafka and RocketMQ guarantee strict FIFO ordering within a single partition/queue.
+
+### 4. Distributed Version Control / Optimistic Locking
+
+Include a monotonically increasing `version` or `timestamp` in request payloads. In the database, check timestamp/version before updating:
+
+```sql
+UPDATE orders 
+SET status = 'CANCELLED', version = 3 
+WHERE id = 1001 AND version < 3;
+```
+
+If an older request arrives after a newer request has already updated the database, it will affect 0 rows and be safely discarded.
+
+---
+
+## Best Practice Recommendation
+
+Avoid over-engineering with complex distributed locking or in-memory queues whenever possible. Prefer **Optimistic Locking with Versioning** or **Sequential Message Queues (Partition Key)**, or consolidate tightly coupled sequential steps into a single atomic operational interface.
+

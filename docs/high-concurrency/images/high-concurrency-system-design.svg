@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 450" width="850" height="450">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 20px; }
+    .subtitle { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 14px; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .box-purple { fill: #1e293b; stroke: #8b5cf6; stroke-width: 2; rx: 8; }
+    .box-amber { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+    .box-red { fill: #1e293b; stroke: #ef4444; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #64748b; stroke-width: 2; marker-end: url(#arrowhead); }
+    .arrow-red { stroke: #ef4444; stroke-width: 2; marker-end: url(#arrowhead-red); }
+    .arrow-green { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  
+  <text x="425" y="35" class="title" text-anchor="middle">High Concurrency System Architecture</text>
+  
+  <rect x="325" y="60" width="200" height="45" class="box" />
+  <text x="425" y="88" class="label">Client Requests (CDN / DNS)</text>
+
+  <line x1="425" y1="105" x2="425" y2="135" class="arrow" />
+
+  <rect x="300" y="135" width="250" height="45" class="box-purple" />
+  <text x="425" y="163" class="label">API Gateway (Nginx / Kong / Sentinel)</text>
+
+  <line x1="425" y1="180" x2="425" y2="210" class="arrow" />
+
+  <rect x="250" y="210" width="350" height="50" class="box-green" />
+  <text x="425" y="240" class="label">Microservices Application Cluster</text>
+
+  <line x1="320" y1="260" x2="220" y2="305" class="arrow" />
+  <line x1="425" y1="260" x2="425" y2="305" class="arrow" />
+  <line x1="530" y1="260" x2="630" y2="305" class="arrow" />
+
+  <rect x="110" y="305" width="220" height="55" class="box-amber" />
+  <text x="220" y="330" class="label">Distributed Cache</text>
+  <text x="220" y="348" class="sublabel">Redis Cluster</text>
+
+  <rect x="315" y="305" width="220" height="55" class="box-purple" />
+  <text x="425" y="330" class="label">Message Queue</text>
+  <text x="425" y="348" class="sublabel">Kafka / RabbitMQ</text>
+
+  <rect x="520" y="305" width="220" height="55" class="box-red" />
+  <text x="630" y="330" class="label">Search Engine</text>
+  <text x="630" y="348" class="sublabel">Elasticsearch Cluster</text>
+
+  <line x1="220" y1="360" x2="220" y2="390" class="arrow" />
+  <line x1="425" y1="360" x2="425" y2="390" class="arrow" />
+
+  <rect x="110" y="390" width="530" height="45" class="box" />
+  <text x="375" y="418" class="label">Sharded Database Cluster (MySQL Master-Slave)</text>
+
+</svg>

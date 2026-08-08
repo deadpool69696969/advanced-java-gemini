@@ -1,16 +1,16 @@
-# 如何限流？在工作中是怎么做的？说一下具体的实现？
+# How to Implement Rate Limiting? How is it Done in Practice? Specific Implementations?
 
-## 什么是限流
+## What is Rate Limiting?
 
-> 限流可以认为服务降级的一种，限流就是限制系统的输入和输出流量已达到保护系统的目的。一般来说系统的吞吐量是可以被测算的，为了保证系统的稳定运行，一旦达到的需要限制的阈值，就需要限制流量并采取一些措施以完成限制流量的目的。比如：延迟处理，拒绝处理，或者部分拒绝处理等等。
+> Rate limiting can be considered a form of service degradation. It involves restricting the input and output traffic of a system to protect it. Generally, a system's throughput can be measured. To ensure stable operation, once a defined threshold is reached, traffic must be throttled or handled using specific measures—such as delayed processing, rejection, or partial rejection.
 
-## 限流方法
+## Rate Limiting Methods
 
-### 计数器
+### Counter
 
-#### 实现方式
+#### Implementation
 
-控制单位时间内的请求数量。
+Controls the number of requests within a fixed unit of time.
 
 ```java
 
@@ -18,50 +18,49 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class Counter {
     /**
-     * 最大访问数量
+     * Maximum access count
      */
     private final int limit = 10;
     /**
-     * 访问时间差
+     * Timeout interval
      */
     private final long timeout = 1000;
     /**
-     * 请求时间
+     * Request timestamp
      */
     private long time;
     /**
-     * 当前计数器
+     * Current counter
      */
     private AtomicInteger reqCount = new AtomicInteger(0);
 
     public boolean limit() {
         long now = System.currentTimeMillis();
         if (now < time + timeout) {
-            // 单位时间内
+            // Within the unit of time
             reqCount.addAndGet(1);
             return reqCount.get() <= limit;
         } else {
-            // 超出单位时间
+            // Outside the unit of time
             time = now;
             reqCount = new AtomicInteger(0);
             return true;
         }
     }
 }
-
 ```
 
-劣势：
+**Disadvantages:**
 
-假设在 00:01 时发生一个请求，在 00:01-00:58 之间不在发送请求，在 00:59 时发送剩下的所有请求 `n-1` (n 为限流请求数量)，在下一分钟的 00:01 发送 n 个请求，这样在 2 秒钟内请求到达了 `2n - 1` 个。
+Suppose a request occurs at 00:01, no further requests are sent between 00:01 and 00:58, and the remaining `n-1` requests (where `n` is the limit) are sent at 00:59. If `n` requests are then sent at 00:01 of the next minute, a total of `2n - 1` requests arrive within 2 seconds.
 
-设每分钟请求数量为 60 个，每秒可以处理 1 个请求，用户在 00:59 发送 60 个请求，在 01:00 发送 60 个请求 此时 2 秒钟有 120 个请求(每秒 60 个请求)，远远大于了每秒钟处理数量的阈值。
+If the limit is 60 requests per minute and the system can handle 1 request per second, a user sending 60 requests at 00:59 and 60 requests at 01:00 results in 120 requests in 2 seconds (60 requests per second), which far exceeds the threshold.
 
-### 滑动窗口
+### Sliding Window
 
-#### 实现方式
+#### Implementation
 
-滑动窗口是对计数器方式的改进，增加一个时间粒度的度量单位，把一分钟分成若干等分(6 份，每份 10 秒)，在每一份上设置独立计数器，在 00:00-00:09 之间发生请求计数器累加 1。当等分数量越大限流统计就越详细。
+The sliding window improves upon the counter method by adding a finer time granularity. A one-minute window is divided into several equal segments (e.g., 6 segments of 10 seconds each), with an independent counter for each. Requests are incremented in the counter corresponding to the current segment. The higher the number of segments, the more precise the rate limiting statistics.
 
 ```java
 package com.example.demo1.service;
@@ -75,26 +74,26 @@ public class TimeWindow {
     private ConcurrentLinkedQueue<Long> queue = new ConcurrentLinkedQueue<Long>();
 
     /**
-     * 间隔秒数
+     * Interval in seconds
      */
     private int seconds;
 
     /**
-     * 最大限流
+     * Maximum limit
      */
     private int max;
 
-    public TimeWindow(int max， int seconds) {
+    public TimeWindow(int max, int seconds) {
         this.seconds = seconds;
         this.max = max;
 
         /**
-         * 永续线程执行清理queue 任务
+         * Persistent thread to perform queue cleanup
          */
         new Thread(() -> {
             while (true) {
                 try {
-                    // 等待 间隔秒数-1 执行清理操作
+                    // Wait for (seconds - 1) before cleaning
                     Thread.sleep((seconds - 1) * 1000L);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -107,10 +106,10 @@ public class TimeWindow {
 
     public static void main(String[] args) throws Exception {
 
-        final TimeWindow timeWindow = new TimeWindow(10， 1);
+        final TimeWindow timeWindow = new TimeWindow(10, 1);
 
-        // 测试3个线程
-        IntStream.range(0， 3).forEach((i) -> {
+        // Test with 3 threads
+        IntStream.range(0, 3).forEach((i) -> {
             new Thread(() -> {
 
                 while (true) {
@@ -130,7 +129,7 @@ public class TimeWindow {
     }
 
     /**
-     * 获取令牌，并且添加时间
+     * Acquire token and record time
      */
     public void take() {
 
@@ -139,17 +138,17 @@ public class TimeWindow {
 
             int size = sizeOfValid();
             if (size > max) {
-                System.err.println("超限");
+                System.err.println("Limit exceeded");
 
             }
             synchronized (queue) {
                 if (sizeOfValid() > max) {
-                    System.err.println("超限");
-                    System.err.println("queue中有 " + queue.size() + " 最大数量 " + max);
+                    System.err.println("Limit exceeded");
+                    System.err.println("Queue size: " + queue.size() + ", Max: " + max);
                 }
                 this.queue.offer(System.currentTimeMillis());
             }
-            System.out.println("queue中有 " + queue.size() + " 最大数量 " + max);
+            System.out.println("Queue size: " + queue.size() + ", Max: " + max);
 
         }
 
@@ -162,7 +161,7 @@ public class TimeWindow {
         while (it.hasNext()) {
             long t = it.next();
             if (t > ms) {
-                // 在当前的统计时间范围内
+                // Within the current statistical time range
                 count++;
             }
         }
@@ -171,50 +170,49 @@ public class TimeWindow {
     }
 
     /**
-     * 清理过期的时间
+     * Clean up expired timestamps
      */
     public void clean() {
         Long c = System.currentTimeMillis() - seconds * 1000;
 
         Long tl = null;
         while ((tl = queue.peek()) != null && tl < c) {
-            System.out.println("清理数据");
+            System.out.println("Cleaning data");
             queue.poll();
         }
     }
 
 }
-
 ```
 
-### Leaky Bucket 漏桶
+### Leaky Bucket
 
-#### 实现方式
+#### Implementation
 
-规定固定容量的桶，有水进入，有水流出。对于流进的水我们无法估计进来的数量、速度，对于流出的水我们可以控制速度。
+A bucket of fixed capacity is defined, with water flowing in and out. We cannot estimate the volume or speed of incoming water, but we can control the outflow rate.
 
 ```java
 public class LeakBucket {
     /**
-     * 时间
+     * Time
      */
     private long time;
     /**
-     * 总量
+     * Total capacity
      */
     private Double total;
     /**
-     * 水流出去的速度
+     * Outflow rate
      */
     private Double rate;
     /**
-     * 当前总量
+     * Current volume
      */
     private Double nowSize;
 
     public boolean limit() {
         long now = System.currentTimeMillis();
-        nowSize = Math.max(0， (nowSize - (now - time) * rate));
+        nowSize = Math.max(0, (nowSize - (now - time) * rate));
         time = now;
         if ((nowSize + 1) < total) {
             nowSize++;
@@ -227,40 +225,40 @@ public class LeakBucket {
 }
 ```
 
-### Token Bucket 令牌桶
+### Token Bucket
 
-#### 实现方式
+#### Implementation
 
-规定固定容量的桶， token 以固定速度往桶内填充， 当桶满时 token 不会被继续放入， 每过来一个请求把 token 从桶中移除， 如果桶中没有 token 不能请求。
+A bucket of fixed capacity is defined, and tokens are added at a fixed rate. When the bucket is full, no more tokens are added. Each incoming request removes a token from the bucket; if no tokens are available, the request is rejected.
 
 ```java
 public class TokenBucket {
     /**
-     * 时间
+     * Time
      */
     private long time;
     /**
-     * 总量
+     * Total capacity
      */
     private Double total;
     /**
-     * token 放入速度
+     * Token refill rate
      */
     private Double rate;
     /**
-     * 当前总量
+     * Current volume
      */
     private Double nowSize;
 
     public boolean limit() {
         long now = System.currentTimeMillis();
-        nowSize = Math.min(total， nowSize + (now - time) * rate);
+        nowSize = Math.min(total, nowSize + (now - time) * rate);
         time = now;
         if (nowSize < 1) {
-            // 桶里没有token
+            // No tokens in the bucket
             return false;
         } else {
-            // 存在token
+            // Token exists
             nowSize -= 1;
             return true;
         }
@@ -269,11 +267,11 @@ public class TokenBucket {
 }
 ```
 
-## 工作中的使用
+## Practical Application
 
-### spring cloud gateway
+### Spring Cloud Gateway
 
--   spring cloud gateway 默认使用 redis 进行限流，笔者一般只是修改修改参数属于拿来即用，并没有去从头实现上述那些算法。
+- Spring Cloud Gateway uses Redis for rate limiting by default. In practice, I typically just adjust the parameters rather than implementing the algorithms from scratch.
 
 ```xml
 <dependency>
@@ -302,9 +300,9 @@ spring:
                       - name: RequestRateLimiter
 
                         args:
-                            redis-rate-limiter.replenishRate: 1 # 令牌桶的容积
-                            redis-rate-limiter.burstCapacity: 3 # 流速 每秒
-                            key-resolver: '#{@remoteAddrKeyResolver}' #SPEL表达式去的对应的bean
+                            redis-rate-limiter.replenishRate: 1 # Token refill rate
+                            redis-rate-limiter.burstCapacity: 3 # Burst capacity per second
+                            key-resolver: '#{@remoteAddrKeyResolver}' # SPEL expression to resolve the bean
 
                       - StripPrefix=1
 ```
@@ -316,9 +314,9 @@ KeyResolver remoteAddrKeyResolver() {
 }
 ```
 
-### sentinel
+### Sentinel
 
--   通过配置来控制每个 url 的流量
+- Controls traffic for each URL via configuration.
 
 ```xml
 <dependency>
@@ -347,7 +345,7 @@ spring:
                         namespace: xxxxxxxx
 ```
 
--   配置内容在 nacos 上进行编辑
+- Configuration is edited in Nacos:
 
 ```json
 [
@@ -363,14 +361,14 @@ spring:
 ]
 ```
 
--   resource：资源名，即限流规则的作用对象。
--   limitApp：流控针对的调用来源，若为 default 则不区分调用来源。
--   grade：限流阈值类型，QPS 或线程数模式，0 代表根据并发数量来限流，1 代表根据 QPS 来进行流量控制。
--   count：限流阈值
--   strategy：判断的根据是资源自身，还是根据其它关联资源 (refResource)，还是根据链路入口
--   controlBehavior：流控效果（直接拒绝 / 排队等待 / 慢启动模式）
--   clusterMode：是否为集群模式
+- **resource**: Resource name, the target of the rate-limiting rule.
+- **limitApp**: The calling source for flow control; `default` means no distinction between sources.
+- **grade**: Threshold type (QPS or thread count). 0 for concurrency-based, 1 for QPS-based.
+- **count**: Threshold value.
+- **strategy**: Based on the resource itself, associated resources, or link entry.
+- **controlBehavior**: Flow control effect (Direct rejection / Queuing / Slow start).
+- **clusterMode**: Whether to use cluster mode.
 
-### 总结
+### Summary
 
-> sentinel 和 spring cloud gateway 两个框架都是很好的限流框架， 但是在我使用中还没有将[spring-cloud-alibaba](https://github.com/alibaba/spring-cloud-alibaba)接入到项目中进行使用， 所以我会选择**spring cloud gateway**， 当接入完整的或者接入 Nacos 项目使用 setinel 会有更加好的体验.
+> Both Sentinel and Spring Cloud Gateway are excellent rate-limiting frameworks. However, in my current projects, I have not yet integrated [spring-cloud-alibaba](https://github.com/alibaba/spring-cloud-alibaba), so I prefer **Spring Cloud Gateway**. If the project is fully integrated with Nacos, using Sentinel provides a superior experience.

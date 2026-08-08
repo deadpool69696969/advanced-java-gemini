@@ -1,113 +1,114 @@
-# 选择微服务部署策略
+# Choosing a Microservice Deployment Strategy
 
-## 前言
+## Introduction
 
-部署一个单体式应用意味运行大型应用的多个副本，典型的提供若干个（N）服务器（物理或者虚拟），运行若干个（M）个应用实例。部署单体式应用不会很直接，但是肯定比部署微服务应用简单些。
+Deploying a monolithic application means running multiple copies of a large application, typically providing a certain number ($N$) of servers (physical or virtual) running a certain number ($M$) of application instances. Deploying a monolithic application is not necessarily straightforward, but it is certainly simpler than deploying a microservice application.
 
-一个微服务应用由上百个服务构成，服务可以采用不同语言和框架分别写就。每个服务都是一个单一应用，可以有自己的部署、资源、扩展和监控需求。例如，可以根据服务需求运行若干个服务实例，除此之外，每个实例必须有自己的 CPU，内存和 I/O 资源。尽管很复杂，但是更挑战的是服务部署必须快速、可靠和性价比高。
+A microservice application consists of hundreds of services, which can be written in different programming languages and frameworks. Each service is essentially a standalone application with its own deployment, resource, scaling, and monitoring requirements. For example, a specific number of service instances can be run based on the service's demands. Additionally, each instance must have its own CPU, memory, and I/O resources. Despite the complexity, the greater challenge is that service deployment must be fast, reliable, and cost-effective.
 
-有一些微服务部署的模式，先讨论一下每个主机多服务实例的模式。
+There are several microservice deployment patterns. Let us first discuss the "Multiple Service Instances per Host" pattern.
 
-## 单主机多服务实例模式
+## Multiple Service Instances per Host Pattern
 
-部署微服务的一种方法就是单主机多服务实例模式，使用这种模式，需要提供若干台物理或者虚拟机，每台机器上运行多个服务实例。很多情况下，这是传统的应用部署方法。每个服务实例运行一个或者多个主机的 well-known 端口，主机可以看做宠物。
+One approach to deploying microservices is the Multiple Service Instances per Host pattern. When using this pattern, you provision a set of physical or virtual machines, with each machine running multiple service instances. In many cases, this is the traditional application deployment method. Each service instance runs on one or more well-known ports of the host, and the host can be treated somewhat like a "pet."
 
-下图展示的是这种架构：
+The following diagram illustrates this architecture:
 
 ![deployment-strategy-1](./images/deployment-strategy-1.png)
 
-这种模式有一些参数，一个参数代表每个服务实例由多少进程构成。例如，需要在 Apache Tomcat Server 上部署一个 Java 服务实例作为 web 应用。一个 Node.js 服务实例可能有一个父进程和若干个子进程构成。
+This pattern has a few parameters. One parameter defines how many processes constitute each service instance. For example, you might deploy a Java service instance as a web application on an Apache Tomcat Server. A Node.js service instance, however, might consist of a parent process and several child processes.
 
-另外一个参数定义同一进程组内有多少服务实例运行。例如，可以在同一个 Apache Tomcat Server 上运行多个 Java web 应用，或者在同一个 OSGI 容器内运行多个 OSGI 捆绑实例。
+Another parameter defines how many service instances run within the same process group. For instance, you can run multiple Java web applications on the same Apache Tomcat Server, or multiple OSGi bundle instances within the same OSGi container.
 
-单主机多服务实例模式也是优缺点并存。主要优点在于资源利用有效性。多服务实例共享服务器和操作系统，如果进程组运行多个服务实例效率会更高，例如，多个 web 应用共享同一个 Apache Tomcat Server 和 JVM。
+The Multiple Service Instances per Host pattern comes with both advantages and disadvantages. The primary advantage is efficient resource utilization. Multiple service instances share the server and operating system. If a process group runs multiple service instances, efficiency is even higher—for example, multiple web applications sharing the same Apache Tomcat Server and JVM.
 
-另一个优点在于部署服务实例很快。只需将服务拷贝到主机并启动它。如果服务用 Java 写的，只需要拷贝 JAR 或者 WAR 文件即可。对于其它语言，例如 Node.js 或者 Ruby，需要拷贝源码。也就是说网络负载很低。
+Another advantage is that deploying service instances is very fast. You simply copy the service to the host and start it. If the service is written in Java, you only need to copy a JAR or WAR file. For other languages like Node.js or Ruby, you copy the source code. This means network overhead is very low.
 
-因为没有太多负载，启动服务很快。如果服务是自包含的进程，只需要启动就可以；否则，如果是运行在容器进程组中的某个服务实例，则需要动态部署进容器中，或者重启容器。
+Because there is minimal overhead, services start up quickly. If a service is a self-contained process, it just needs to be started; otherwise, if it is a service instance running within a containerized process group, it needs to be dynamically deployed into the container or the container must be restarted.
 
-除了上述优点外，单主机多服务实例也有缺陷。其中一个主要缺点是服务实例间很少或者没有隔离，除非每个服务实例是独立进程。如果想精确监控每个服务实例资源使用，就不能限制每个实例资源使用。因此有可能造成某个糟糕的服务实例占用了主机的所有内存或者 CPU。
+Despite these advantages, the Multiple Service Instances per Host pattern also has drawbacks. One major drawback is that there is little to no isolation between service instances, unless each service instance runs as an independent process. If you want to accurately monitor the resource usage of each service instance, you cannot strictly limit the resource consumption per instance. Consequently, a poorly written service instance could potentially consume all the memory or CPU of the host.
 
-同一进程内多服务实例没有隔离。所有实例有可能，例如，共享同一个 JVM heap。某个糟糕服务实例很容易攻击同一进程中其它服务；更甚至于，有可能无法监控每个服务实例使用的资源情况。
+There is no isolation for multiple service instances within the same process. For example, all instances might share the same JVM heap. A buggy service instance can easily compromise other instances running in the same process, and it may even become impossible to monitor the exact resources used by each individual service instance.
 
-另一个严重问题在于运维团队必须知道如何部署的详细步骤。服务可以用不同语言和框架写成，因此开发团队肯定有很多需要跟运维团队沟通事项。其中复杂性增加了部署过程中出错的可能性。
+Another serious issue is that the operations (Ops) team must know the detailed steps for how each service is deployed. Services can be written in different languages and frameworks, meaning the development team will have many handover and coordination items with the ops team. This added complexity increases the likelihood of human error during deployment.
 
-可以看到，尽管熟悉，但是单主机多服务实例有很多严重缺陷。下面看看是否有其他部署微服务方式能够避免这些问题。
+As we can see, although familiar, the Multiple Service Instances per Host pattern has severe drawbacks. Let us now examine whether there are other ways to deploy microservices that avoid these problems.
 
-## 单主机单服务实例模式
+## Single Service Instance per Host Pattern
 
-另外一种部署微服务方式是单主机单实例模式。当使用这种模式，每个主机上服务实例都是各自独立的。有两种不同实现模式：单虚拟机单实例和单容器单实例。
+Another way to deploy microservices is the Single Service Instance per Host pattern. When using this pattern, each service instance runs on its own dedicated host. There are two different implementation approaches: Single Virtual Machine per Instance and Single Container per Instance.
 
-### 单虚拟机单实例模式
+### Single Virtual Machine per Instance Pattern
 
-但是用单虚拟机单实例模式，一般将服务打包成虚拟机映像（image），例如一个 Amazon EC2 AMI。每个服务实例是一个使用此映像启动的 VM（例如，EC2 实例）。下图展示了此架构：
+When using the Single Virtual Machine per Instance pattern, you typically package the service into a virtual machine image, such as an Amazon EC2 AMI. Each service instance is a VM (e.g., an EC2 instance) booted from this image. The following diagram illustrates this architecture:
 
 ![deployment-strategy-2](./images/deployment-strategy-2.png)
 
-Netfix 采用这种架构部署 video streaming service。Netfix 使用 Aminator 将每个服务打包成一个 EC2 AMI。每个运行服务实例就是一个 EC2 实例。
+Netflix uses this architecture to deploy its video streaming service. Netflix uses Aminator to package each service into an EC2 AMI. Each running service instance is an EC2 instance.
 
-有很多工具可以用来搭建自己的 VMs。可以配置持续集成（CI）服务（例如，Jenkins）避免 Aminator 将服务打包成 EC2 AMI。packer.io 是自动虚机映像创建的另外一种选择。跟 Aminator 不同，它支持一系列虚拟化技术，例如 EC2，DigitalOcean，VirtualBox 和 VMware。​
+There are many tools available for building your own VMs. You can configure a Continuous Integration (CI) service (such as Jenkins) to invoke Aminator to package services into EC2 AMIs. Packer.io is another great alternative for automated VM image creation. Unlike Aminator, it supports a wide range of virtualization technologies, including EC2, DigitalOcean, VirtualBox, and VMware.
 
-Boxfuse 公司有一个创新方法创建虚机映像，克服了如下缺陷。Boxfuse 将 java 应用打包成最小虚机映像，它们创建迅速，启动很快，因为对外暴露服务接口少而更加安全。
+Boxfuse takes an innovative approach to creating VM images that overcomes certain limitations. Boxfuse packages Java applications into minimal VM images that are created rapidly, boot quickly, and are more secure because they expose fewer service interfaces.
 
-CloudNative 公司有一个用于创建 EC2 AMI 的 SaaS 应用，Bakery。用户微服务架构通过测试后，可以配置自己的 CI 服务器激活 Bakery。Bakery 将服务打包成 AMI。使用如 Bakery 的 SaaS 应用意味着用户不需要浪费时间在设置自己的 AMI 创建架构。
+CloudNative offers a SaaS application called Bakery for creating EC2 AMIs. Once a microservice architecture passes testing, developers can configure their CI server to trigger Bakery. Bakery then packages the service into an AMI. Using a SaaS application like Bakery means teams do not have to waste time setting up their own AMI creation pipelines.
 
-每虚拟机服务实例模式有许多优势，主要的 VM 优势在于每个服务实例都是完全独立运行的，都有各自独立的 CPU 和内存而不会被其它服务占用。
+The Single Virtual Machine per Instance pattern has numerous advantages. The primary benefit of VMs is that each service instance runs completely isolated, with its own dedicated CPU and memory that cannot be hijacked by other services.
 
-另外一个好处在于用户可以使用成熟云架构，例如 AWS 提供的，云服务都提供如负载均衡和扩展性等有用功能。
+Another advantage is that you can leverage mature cloud infrastructures, such as those provided by AWS, which offer useful built-in features like load balancing and scalability.
 
-还有一个好处在于服务实施技术被自包含了。一旦服务被打包成 VM 就成为一个黑盒子。VM 的管理 API 成为部署服务的 API，部署成为一个非常简单和可靠的事情。
+Additionally, the service implementation technology is self-contained. Once a service is packaged into a VM, it becomes a black box. The VM's management API becomes the service deployment API, making deployment a very simple and reliable process.
 
-单虚拟机单实例模式也有缺点。一个缺点就是资源利用效率不高。每个服务实例占用整个虚机的资源，包括操作系统。而且，在一个典型的公有 IaaS 环境，虚机资源都是标准化的，有可能未被充分利用。
+The Single Virtual Machine per Instance pattern also has its disadvantages. One drawback is low resource utilization efficiency. Each service instance consumes an entire VM's worth of resources, including the operating system. Furthermore, in a typical public IaaS environment, VM resources are standardized, which can lead to underutilization.
 
-而且，公有 IaaS 根据 VM 来收费，而不管虚机是否繁忙；例如 AWS 提供了自动扩展功能，但是对随需应用缺乏快速响应，使得用户不得不多部署虚机，从而增加了部署费用。
+Moreover, public IaaS providers charge per VM regardless of how busy the virtual machine is. While AWS offers auto-scaling features, it lacks rapid responsiveness to sudden application demands, forcing users to over-provision VMs and thereby increasing deployment costs.
 
-另外一个缺点在于部署服务新版本比较慢。虚机镜像因为大小原因创建起来比较慢，同样原因，虚机初始化也比较慢，操作系统启动也需要时间。但是这并不一直是这样，一些轻量级虚机，例如使用 Boxfuse 创建的虚机，就比较快。
+Another disadvantage is that deploying new versions of a service is slower. VM images take longer to create due to their size, and similarly, VM initialization takes longer because the operating system takes time to boot. However, this is not always the case; some lightweight VMs, such as those created using Boxfuse, boot quite rapidly.
 
-第三个缺点是对于运维团队，它们负责许多客制化工作。除非使用如 Boxfuse 之类的工具，可以帮助减轻大量创建和管理虚机的工作；否则会占用大量时间从事与核心业务不太无关的工作。
+A third drawback is that the operations team has to handle a significant amount of heavy lifting and customization work. Unless you use tools like Boxfuse to help alleviate the burden of creating and managing VMs, it can consume a large amount of time on tasks unrelated to core business logic.
 
-那么我们来看看另外一种仍然具有虚机特性，但是比较轻量的微服务部署方法。
+Let us now look at another microservice deployment method that retains the benefits of VMs while being much more lightweight.
 
-## 单容器单服务实例模式
+## Single Container per Instance Pattern
 
-当使用这种模式时，每个服务实例都运行在各自容器中。容器是运行在操作系统层面的虚拟化机制。一个容器包含若干运行在沙箱中的进程。从进程角度来看，他们有各自的命名空间和根文件系统；可以限制容器的内存和 CPU 资源。某些容器还具有 I/O 限制，这类容器技术包括 Docker 和 Solaris Zones。
+When using this pattern, each service instance runs in its own container. A container is a virtualization mechanism operating at the operating system level. A container contains a set of processes running in a sandbox. From the perspective of the processes, they have their own namespaces and root file system; you can limit a container's memory and CPU resources. Some containers also feature I/O limits. Examples of container technologies include Docker and Solaris Zones.
 
-下图展示了这种模式：
+The following diagram illustrates this pattern:
 
 ![deployment-strategy-3](./images/deployment-strategy-3.png)
 
-使用这种模式需要将服务打包成容器映像。一个容器映像是一个运行包含服务所需库和应用的文件系统 ​。某些容器映像由完整的 linux 根文件系统组成，其它则是轻量级的。例如，为了部署 Java 服务，需要创建包含 Java 运行库的容器映像，也许还要包含 Apache Tomcat server，以及编译过的 Java 应用。
+Using this pattern requires packaging the service into a container image. A container image is a file system that includes the libraries and application code required to run the service. Some container images consist of a complete Linux root file system, while others are lightweight. For example, to deploy a Java service, you need to create a container image containing the Java runtime environment, perhaps an Apache Tomcat server, and the compiled Java application.
 
-一旦将服务打包成容器映像，就需要启动若干容器。一般在一个物理机或者虚拟机上运行多个容器，可能需要集群管理系统，例如 k8s 或者 Marathon，来管理容器。集群管理系统将主机作为资源池，根据每个容器对资源的需求，决定将容器调度到那个主机上。
+Once the service is packaged into a container image, you start a number of containers. Typically, multiple containers run on a single physical or virtual machine, and you may need a cluster management system (such as Kubernetes or Marathon) to manage them. The cluster management system treats hosts as a resource pool and decides which host to schedule a container onto based on the container's resource requirements.
 
-单容器单服务实例模式也是优缺点都有。容器的优点跟虚机很相似，服务实例之间完全独立，可以很容易监控每个容器消耗的资源。跟虚机相似，容器使用隔离技术部署服务。容器管理 API 也可以作为管理服务的 API。
+The Single Container per Instance pattern has both advantages and disadvantages. The advantages of containers are very similar to those of VMs: service instances are completely isolated, and it is easy to monitor the resources consumed by each container. Much like VMs, containers use isolation technology to deploy services. Container management APIs can also double as service management APIs.
 
-然而，跟虚机不一样，容器是一个轻量级技术。容器映像创建起来很快，例如，在笔记本电脑上，将 Spring Boot 应用打包成容器映像只需要 5 秒钟。因为不需要操作系统启动机制，容器启动也很快。当容器启动时，后台服务就启动了。
+However, unlike VMs, containers are a lightweight technology. Container images are quick to create—for instance, on a laptop, packaging a Spring Boot application into a container image takes only about 5 seconds. Because they do not require an OS boot sequence, containers also start up very quickly. As soon as the container starts, the underlying service is running.
 
-使用容器也有一些缺点。尽管容器架构发展迅速，但是还是不如虚机架构成熟。而且由于容器之间共享 host OS 内核因此并不像虚机那么安全。
+There are also some disadvantages to using containerization. Although container architecture is evolving rapidly, it is still not as mature as VM architecture. Furthermore, because containers share the host OS kernel, they are not as secure as virtual machines.
 
-另外，容器技术将会对管理容器映像提出许多客制化需求，除非使用如 Google Container Engine 或者 Amazon EC2 Container Service (ECS)，否则用户将同时需要管理容器架构以及虚机架构。
+Additionally, container technology imposes significant customization and management overhead for container images. Unless you use managed services like Google Container Engine or Amazon EC2 Container Service (ECS), you will find yourself needing to manage both the container infrastructure and the underlying VM infrastructure simultaneously.
 
-第三，容器经常被部署在按照虚机收费的架构上，很显然，客户也会增加部署费用来应对负载的增长。
+Third, containers are frequently deployed on architectures billed by the VM, which naturally increases infrastructure costs as workloads scale.
 
-有趣的是，容器和虚机之间的区别越来越模糊。如前所述，Boxfuse 虚机启动创建都很快，Clear Container 技术面向创建轻量级虚机。unikernel 公司的技术也引起大家关注，Docker 最近收购了 Unikernel 公司。
+Interestingly, the distinction between containers and VMs is becoming increasingly blurred. As mentioned earlier, Boxfuse VMs start up and are created very rapidly, and technologies like Clear Container are aimed at creating lightweight VMs. Unikernel technologies have also drawn significant industry attention, and Docker recently acquired Unikernel.
 
-除了这些之外，server-less 部署技术，避免了前述容器和 VM 技术的缺陷，吸引了越来越多的注意。下面我们来看看。
+Beyond these, serverless deployment technologies eliminate the shortcomings of the aforementioned container and VM technologies, attracting growing interest. Let us examine them next.
 
-## Serverless 部署
+## Serverless Deployment
 
-AWS Lambda 是 serverless 部署技术的例子，支持 Java，Node.js 和 Python 服务；需要将服务打包成 ZIP 文件上载到 AWS Lambda 就可以部署。可以提供元数据，提供处理服务请求函数的名字（一个事件）。AWS Lambda 自动运行处理请求足够多的微服务，然而只根据运行时间和消耗内存量来计费。当然细节决定成败，AWS Lambda 也有限制。但是大家都不需要担心服务器，虚拟机或者容器内的任何方面绝对吸引人。
+AWS Lambda is an example of serverless deployment technology, supporting Java, Node.js, and Python services. To deploy a service, you simply package it into a ZIP file and upload it to AWS Lambda. You provide metadata, including the name of the function (an event handler) that processes service requests. AWS Lambda automatically scales up enough microservices to handle incoming requests, yet you are billed strictly based on execution time and the amount of memory consumed. Of course, the devil is in the details, and AWS Lambda has its limitations. However, the prospect of not having to worry about servers, virtual machines, or container management aspects whatsoever is undeniably appealing.
 
-Lambda 函数 是无状态服务。一般通过激活 AWS 服务处理请求。例如，当映像上载到 S3 bucket 激活 Lambda 函数后，就可以在 DynamoDB 映像表中插入一个条目，给 Kinesis 流发布一条消息，触发映像处理动作。Lambda 函数也可以通过第三方 web 服务激活。
+Lambda functions are stateless services. They are typically invoked in response to AWS service events. For example, uploading an image to an S3 bucket can trigger a Lambda function, which can then insert an entry into a DynamoDB table, publish a message to a Kinesis stream, or trigger an image processing workflow. Lambda functions can also be invoked via third-party web services.
 
-有四种方法激活 Lambda 函数：
+There are four ways to invoke a Lambda function:
 
--   直接方式，使用 web 服务请求
--   自动方式，回应例如 AWS S3，DynamoDB，Kinesis 或者 Simple Email Service 等产生的事件
--   自动方式，通过 AWS API 网关来处理应用客户端发出的 HTTP 请求 ​
--   定时方式，通过 cron 响应 ​--很像定时器方式
+-   **Directly**, using a web service request.
+-   **Automatically**, responding to events generated by services such as AWS S3, DynamoDB, Kinesis, or Simple Email Service (SES).
+-   **Automatically**, handling HTTP requests issued by application clients via the AWS API Gateway.
+-   **On a schedule**, responding to cron-like triggers—much like a traditional cron job.
 
-可以看出，AWS Lambda 是一种很方便部署微服务的方式。基于请求计费方式意味着用户只需要承担处理自己业务那部分的负载；另外，因为不需要了解基础架构，用户只需要开发自己的应用。
+As we can see, AWS Lambda is a very convenient way to deploy microservices. The request-based pricing model means users only pay for the exact compute time required to handle their business traffic; moreover, because there is no need to understand or manage the underlying infrastructure, users can focus entirely on developing their applications.
 
-然而还是有不少限制。不需要用来部署长期服务，例如用来消费从第三方代理转发来的消息，请求必须在 300 秒内完成，服务必须是无状态，因为理论上 AWS Lambda 会为每个请求生成一个独立的实例；必须用某种支持的语言完成，服务必须启动很快，否则，会因为超时被停止。
-部署微服务应用也是一种挑战。用各种语言和框架写成的服务成百上千。每种服务都是一种迷你应用，有自己独特的部署、资源、扩充和监控需求。有若干种微服务部署模式，包括单虚机单实例以及单容器单实例。另外可选模式还有 AWS Lambda，一种 serverless 方法。
+However, there are still notable limitations. It should not be used to deploy long-running services, such as consuming messages forwarded from a third-party message broker. Requests must complete within 300 seconds, and services must be stateless because AWS Lambda theoretically spins up a separate instance for every request. Furthermore, you must use a supported programming language, and the service must start up quickly; otherwise, it will be terminated due to a timeout.
+
+Deploying microservice applications remains a challenge. Systems comprise hundreds or thousands of services written in various languages and frameworks. Each service acts as a mini-application with its own unique deployment, resource, scaling, and monitoring requirements. Several microservice deployment patterns exist, including Single VM per Instance and Single Container per Instance. Another viable alternative is AWS Lambda, a serverless approach.

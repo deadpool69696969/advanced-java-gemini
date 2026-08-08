@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 20px; }
+    .subtitle { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 14px; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .box-purple { fill: #1e293b; stroke: #8b5cf6; stroke-width: 2; rx: 8; }
+    .box-amber { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+    .box-red { fill: #1e293b; stroke: #ef4444; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #64748b; stroke-width: 2; marker-end: url(#arrowhead); }
+    .arrow-red { stroke: #ef4444; stroke-width: 2; marker-end: url(#arrowhead-red); }
+    .arrow-green { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  
+  <rect x="20" y="20" width="760" height="160" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+  <text x="400" y="80" class="title" text-anchor="middle" font-size="28">Doocs Advanced Java Architecture</text>
+  <text x="400" y="120" class="subtitle" text-anchor="middle" font-size="16">High Concurrency • Distributed Systems • Microservices • Performance</text>
+  <text x="400" y="150" class="subtitle" text-anchor="middle" font-size="13" fill="#64748b">Open Source Rights &amp; Knowledge Sharing Initiative</text>
+
+</svg>

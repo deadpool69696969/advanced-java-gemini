@@ -1,60 +1,60 @@
-# 基于 Hystrix 信号量机制实现资源隔离
+# Implementing Resource Isolation via Hystrix Semaphore Mechanism
 
-Hystrix 里面核心的一项功能，其实就是所谓的**资源隔离**，要解决的最最核心的问题，就是将多个依赖服务的调用分别隔离到各自的资源池内。避免说对某一个依赖服务的调用，因为依赖服务的接口调用的延迟或者失败，导致服务所有的线程资源全部耗费在这个服务的接口调用上。一旦说某个服务的线程资源全部耗尽的话，就可能导致服务崩溃，甚至说这种故障会不断蔓延。
+One of the core features in Hystrix is **resource isolation**. The most critical problem it solves is isolating calls to multiple dependency services into their respective resource pools. This prevents calls to a specific dependency service from consuming all of a service's thread resources due to latency or failures in that dependency's interface. Once a service's thread resources are exhausted, it can lead to service crashes or even cause the failure to cascade across the system.
 
-Hystrix 实现资源隔离，主要有两种技术：
+Hystrix implements resource isolation primarily through two techniques:
 
--   线程池
--   信号量
+-   Thread Pool
+-   Semaphore
 
-默认情况下，Hystrix 使用线程池模式。
+By default, Hystrix uses the thread pool mode.
 
-前面已经说过线程池技术了，这一小节就来说说信号量机制实现资源隔离，以及这两种技术的区别与具体应用场景。
+We have already discussed thread pool technology; this section focuses on implementing resource isolation via the semaphore mechanism, as well as the differences between these two techniques and their specific application scenarios.
 
-## 信号量机制
+## Semaphore Mechanism
 
-信号量的资源隔离只是起到一个开关的作用，比如，服务 A 的信号量大小为 10，那么就是说它同时只允许有 10 个 tomcat 线程来访问服务 A，其它的请求都会被拒绝，从而达到资源隔离和限流保护的作用。
+Semaphore-based resource isolation acts as a "gatekeeper" or switch. For example, if the semaphore size for Service A is set to 10, it means only 10 Tomcat threads are allowed to access Service A concurrently. Any additional requests will be rejected, thereby achieving resource isolation and rate-limiting protection.
 
 ![hystrix-semphore](./images/hystrix-semphore.png)
 
-## 线程池与信号量区别
+## Differences Between Thread Pool and Semaphore
 
-线程池隔离技术，并不是说去控制类似 tomcat 这种 web 容器的线程。更加严格的意义上来说，Hystrix 的线程池隔离技术，控制的是 tomcat 线程的执行。Hystrix 线程池满后，会确保说，tomcat 的线程不会因为依赖服务的接口调用延迟或故障而被 hang 住，tomcat 其它的线程不会卡死，可以快速返回，然后支撑其它的事情。
+Thread pool isolation does not mean controlling threads of a web container like Tomcat directly. In a stricter sense, Hystrix thread pool isolation controls the *execution* of Tomcat threads. When the Hystrix thread pool is full, it ensures that Tomcat threads are not "hung" (blocked) due to latency or failures in dependency service calls. Other Tomcat threads will not be stuck and can return quickly to handle other tasks.
 
-线程池隔离技术，是用 Hystrix 自己的线程去执行调用；而信号量隔离技术，是直接让 tomcat 线程去调用依赖服务。信号量隔离，只是一道关卡，信号量有多少，就允许多少个 tomcat 线程通过它，然后去执行。
+Thread pool isolation uses Hystrix's own threads to execute calls, whereas semaphore isolation allows Tomcat threads to call the dependency service directly. The semaphore is simply a checkpoint; it only allows a specific number of Tomcat threads to pass through and execute the logic.
 
 ![hystrix-semphore-thread-pool](./images/hystrix-semphore-thread-pool.png)
 
-**适用场景**：
+**Applicable Scenarios**:
 
--   **线程池技术**，适合绝大多数场景，比如说我们对依赖服务的网络请求的调用和访问、需要对调用的 timeout 进行控制（捕捉 timeout 超时异常）。
--   **信号量技术**，适合说你的访问不是对外部依赖的访问，而是对内部的一些比较复杂的业务逻辑的访问，并且系统内部的代码，其实不涉及任何的网络请求，那么只要做信号量的普通限流就可以了，因为不需要去捕获 timeout 类似的问题。
+-   **Thread Pool Technology**: Suitable for the vast majority of scenarios, such as making network requests to dependency services where you need to control call timeouts (capturing timeout exceptions).
+-   **Semaphore Technology**: Suitable for scenarios where you are not accessing an external dependency, but rather internal complex business logic. If the internal code does not involve any network requests, simple semaphore rate limiting is sufficient because there is no need to capture timeout-related issues.
 
-## 信号量简单 Demo
+## Simple Semaphore Demo
 
-业务背景里，比较适合信号量的是什么场景呢？
+What is a suitable business scenario for semaphores?
 
-比如说，我们一般来说，缓存服务，可能会将一些量特别少、访问又特别频繁的数据，放在自己的纯内存中。
+Generally, a cache service might store small amounts of extremely frequently accessed data in its own local memory.
 
-举个栗子。一般我们在获取到商品数据之后，都要去获取商品是属于哪个地理位置、省、市、卖家等，可能在自己的纯内存中，比如就一个 Map 去获取。对于这种直接访问本地内存的逻辑，比较适合用信号量做一下简单的隔离。
+For example, after retrieving product data, we often need to determine the geographical location, province, city, or seller information. This might be stored in local memory, such as a simple `Map`. For this type of logic that directly accesses local memory, it is appropriate to use a semaphore for simple isolation.
 
-优点在于，不用自己管理线程池啦，不用 care timeout 超时啦，也不需要进行线程的上下文切换啦。信号量做隔离的话，性能相对来说会高一些。
+The advantages are that you don't need to manage thread pools, you don't need to worry about timeouts, and there is no thread context switching. Using semaphores for isolation results in relatively higher performance.
 
-假如这是本地缓存，我们可以通过 cityId，拿到 cityName。
+Suppose this is a local cache where we can get a `cityName` via a `cityId`.
 
 ```java
 public class LocationCache {
     private static Map<Long, String> cityMap = new HashMap<>();
 
     static {
-        cityMap.put(1L, "北京");
+        cityMap.put(1L, "Beijing");
     }
 
     /**
-     * 通过cityId 获取 cityName
+     * Get cityName via cityId
      *
-     * @param cityId 城市id
-     * @return 城市名
+     * @param cityId City ID
+     * @return City Name
      */
     public static String getCityName(Long cityId) {
         return cityMap.get(cityId);
@@ -62,7 +62,7 @@ public class LocationCache {
 }
 ```
 
-写一个 GetCityNameCommand，策略设置为**信号量**。run() 方法中获取本地缓存。我们目的就是对获取本地缓存的代码进行资源隔离。
+Write a `GetCityNameCommand` and set the strategy to **SEMAPHORE**. The `run()` method retrieves the local cache. Our goal is to apply resource isolation to the code that accesses the local cache.
 
 ```java
 public class GetCityNameCommand extends HystrixCommand<String> {
@@ -70,7 +70,7 @@ public class GetCityNameCommand extends HystrixCommand<String> {
     private Long cityId;
 
     public GetCityNameCommand(Long cityId) {
-        // 设置信号量隔离策略
+        // Set semaphore isolation strategy
         super(Setter.withGroupKey(HystrixCommandGroupKey.Factory.asKey("GetCityNameGroup"))
                 .andCommandPropertiesDefaults(HystrixCommandProperties.Setter()
                         .withExecutionIsolationStrategy(HystrixCommandProperties.ExecutionIsolationStrategy.SEMAPHORE)));
@@ -80,13 +80,13 @@ public class GetCityNameCommand extends HystrixCommand<String> {
 
     @Override
     protected String run() {
-        // 需要进行信号量隔离的代码
+        // Code to be isolated via semaphore
         return LocationCache.getCityName(cityId);
     }
 }
 ```
 
-在接口层，通过创建 GetCityNameCommand，传入 cityId，执行 execute() 方法，那么获取本地 cityName 缓存的代码将会进行信号量的资源隔离。
+At the interface layer, by creating a `GetCityNameCommand`, passing the `cityId`, and calling the `execute()` method, the code that retrieves the local `cityName` cache will be protected by semaphore resource isolation.
 
 ```java
 @RequestMapping("/getProductInfo")
@@ -94,13 +94,13 @@ public class GetCityNameCommand extends HystrixCommand<String> {
 public String getProductInfo(Long productId) {
     HystrixCommand<ProductInfo> getProductInfoCommand = new GetProductInfoCommand(productId);
 
-    // 通过command执行，获取最新商品数据
+    // Execute via command to get the latest product data
     ProductInfo productInfo = getProductInfoCommand.execute();
 
     Long cityId = productInfo.getCityId();
 
     GetCityNameCommand getCityNameCommand = new GetCityNameCommand(cityId);
-    // 获取本地内存(cityName)的代码会被信号量进行资源隔离
+    // The code to get local memory (cityName) will be resource-isolated by the semaphore
     String cityName = getCityNameCommand.execute();
 
     productInfo.setCityName(cityName);

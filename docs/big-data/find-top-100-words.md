@@ -1,23 +1,25 @@
-# 如何从大量数据中找出高频词？
+# How to Find Top 100 Frequent Words in Massive Data?
 
-## 题目描述
+## Problem Description
 
-有一个 1GB 大小的文件，文件里每一行是一个词，每个词的大小不超过 16B，内存大小限制是 1MB，要求返回频数最高的 100 个词(Top 100)。
+Given a 1 GB file where each line contains a word (up to 16 bytes per word). The memory limit is 1 MB. Return the top 100 most frequent words (Top 100).
 
-## 解答思路
+## Solution Approach
 
-由于内存限制，我们依然无法直接将大文件的所有词一次读到内存中。因此，同样可以采用**分治策略**，把一个大文件分解成多个小文件，保证每个文件的大小小于 1MB，进而直接将单个小文件读取到内存中进行处理。
+Due to memory constraints, we cannot load the entire file into memory at once. Therefore, we use a **divide-and-conquer strategy** to split the large file into small sub-files under 1 MB each.
 
-**思路如下**：
+**Step-by-step Execution**:
 
-首先遍历大文件，对遍历到的每个词 x，执行 `hash(x) % 5000` ，将结果为 i 的词存放到文件 a<sub>i</sub> 中。遍历结束后，我们可以得到 5000 个小文件。每个小文件的大小为 200KB 左右。如果有的小文件大小仍然超过 1MB，则采用同样的方式继续进行分解。
+1. **Hash Partitioning**: Read the large file line by line. For each word `x`, compute `hash(x) % 5000` and write word `x` into sub-file a<sub>i</sub> (where `i = hash(x) % 5000`). This generates 5,000 sub-files of ~200 KB each. If any sub-file still exceeds 1 MB, recursively re-hash that sub-file into smaller pieces.
+2. **Local Frequency Count**: Process each sub-file one by one. Read words into a `HashMap<String, Integer>` (word -> frequency count).
+3. **Global Top 100 Selection**: Maintain a **Min-Heap** of size 100 to find the overall top 100 most frequent words:
+   - For each word and its frequency across sub-files, compare it with the min-heap root (the word with the 100th highest frequency currently in the heap).
+   - If the current word's frequency is greater than the min-heap root, replace the root with this word and heapify.
+   - After processing all sub-files, the 100 words remaining in the min-heap are the Top 100 most frequent words.
 
-接着统计每个小文件中出现频数最高的 100 个词。最简单的方式是使用 HashMap 来实现。其中 key 为词，value 为该词出现的频率。具体方法是：对于遍历到的词 x，如果在 map 中不存在，则执行 `map.put(x, 1)` ；若存在，则执行 `map.put(x, map.get(x)+1)` ，将该词频数加 1。
+## Summary
 
-上面我们统计了每个小文件单词出现的频数。接下来，我们可以通过维护一个**小顶堆**来找出所有词中出现频数最高的 100 个。具体方法是：依次遍历每个小文件，构建一个**小顶堆**，堆大小为 100。如果遍历到的词的出现次数大于堆顶词的出现次数，则用新词替换堆顶的词，然后重新调整为**小顶堆**，遍历结束后，小顶堆上的词就是出现频数最高的 100 个词。
+1. **Divide and Conquer**: Use Hash modulo to split large files.
+2. **Frequency Count**: Use `HashMap` for local counting.
+3. **TopN Selection**: Use a **Min-Heap** for Top N **largest/most frequent** elements; use a **Max-Heap** for Top N **smallest/least frequent** elements.
 
-## 方法总结
-
-1. 分而治之，进行哈希取余；
-2. 使用 HashMap 统计频数；
-3. 求解**最大**的 TopN 个，用**小顶堆**；求解**最小**的 TopN 个，用**大顶堆**。

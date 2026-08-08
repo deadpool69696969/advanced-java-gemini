@@ -1,17 +1,21 @@
-# 如何找出某一天访问百度网站最多的 IP？
+# How to Find the IP with the Most Visits on a Given Day?
 
-## 题目描述
+## Problem Description
 
-现有海量日志数据保存在一个超大文件中，该文件无法直接读入内存，要求从中提取某天访问百度次数最多的那个 IP。
+Given a massive log file stored on disk that cannot be loaded directly into memory, extract the single IP address that visited the website the most times on a specific day.
 
-## 解答思路
+## Solution Approach
 
-这道题只关心某一天访问百度最多的 IP，因此，可以首先对文件进行一次遍历，把这一天访问百度 IP 的相关信息记录到一个单独的大文件中。接下来采用的方法与上一题一样，大致就是先对 IP 进行哈希映射，接着使用 HashMap 统计重复 IP 的次数，最后计算出重复次数最多的 IP。
+1. **Filtering**: Filter the log file to extract log entries belonging to the specified day into a separate log file.
+2. **Hash Partitioning**: Read the filtered log file line by line. For each IP address, compute `hash(IP) % 1024` and write it to sub-file a<sub>i</sub> (where `i ∈ [0, 1023]`). Identical IPs will end up in the same sub-file.
+3. **Local Frequency Count**: For each sub-file, build a `HashMap<String, Integer>` to count occurrences of each IP address. Track the single IP with the maximum count in that sub-file.
+4. **Global Maximum**: Compare the local maximum IP counts across all 1,024 sub-files to determine the global IP address with the most visits.
 
-> 注：这里只需要找出出现次数最多的 IP，可以不必使用堆，直接用一个变量 max 即可。
+> Note: Since we only need the single most frequent IP (Top 1), we do not need a heap—simply maintain a `maxCount` variable and `maxIP` reference as we iterate.
 
-## 方法总结
+## Summary
 
-1. 分而治之，进行哈希取余；
-2. 使用 HashMap 统计频数；
-3. 求解**最大**的 TopN 个，用**小顶堆**；求解**最小**的 TopN 个，用**大顶堆**。
+1. **Divide and Conquer**: Hash modulo to partition log files into small sub-files.
+2. **Frequency Count**: Use `HashMap` per sub-file.
+3. **Global Max**: Compare local maximums across sub-files.
+

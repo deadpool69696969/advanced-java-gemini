@@ -1,52 +1,33 @@
-# 高可用架构
+# High Availability Architecture
 
--   [Hystrix 介绍](./hystrix-introduction.md)
--   [电商网站详情页系统架构](./e-commerce-website-detail-page-architecture.md)
--   [Hystrix 线程池技术实现资源隔离](./hystrix-thread-pool-isolation.md)
--   [Hystrix 信号量机制实现资源隔离](./hystrix-semphore-isolation.md)
--   [Hystrix 隔离策略细粒度控制](./hystrix-execution-isolation.md)
--   [深入 Hystrix 执行时内部原理](./hystrix-process.md)
--   [基于 request cache 请求缓存技术优化批量商品数据查询接口](./hystrix-request-cache.md)
--   [基于本地缓存的 fallback 降级机制](./hystrix-fallback.md)
--   [深入 Hystrix 断路器执行原理](./hystrix-circuit-breaker.md)
--   [深入 Hystrix 线程池隔离与接口限流](./hystrix-thread-pool-current-limiting.md)
--   [基于 timeout 机制为服务接口调用超时提供安全保护](./hystrix-timeout.md)
+## Hystrix & Resiliency Patterns
 
-## 高可用系统
+-   [Introduction to Hystrix](./hystrix-introduction.md)
+-   [E-Commerce Detail Page Architecture for High Availability](./e-commerce-website-detail-page-architecture.md)
+-   [Hystrix Thread Pool Resource Isolation](./hystrix-thread-pool-isolation.md)
+-   [Hystrix Semaphore Resource Isolation](./hystrix-semphore-isolation.md)
+-   [Fine-Grained Control over Hystrix Isolation Strategies](./hystrix-execution-isolation.md)
+-   [Deep Dive into Hystrix Execution Lifecycle and Mechanics](./hystrix-process.md)
+-   [Optimizing Batch Queries via Hystrix Request Caching](./hystrix-request-cache.md)
+-   [Fallback Mechanisms and Local Cache Degradation](./hystrix-fallback.md)
+-   [Hystrix Circuit Breaker Principles and State Transitions](./hystrix-circuit-breaker.md)
+-   [Hystrix Thread Pool Rate Limiting and Isolation](./hystrix-thread-pool-current-limiting.md)
+-   [Timeout Protection and Fail-Fast Strategies for Service Calls](./hystrix-timeout.md)
 
--   如何设计一个高可用系统？
+## High Availability System Design
 
-## 限流
+-   How to design a resilient and highly available system architecture?
 
--   如何限流？在工作中是怎么做的？说一下具体的实现？
+## Rate Limiting
 
-## 熔断
+-   How to implement rate limiting in enterprise microservice architectures?
 
--   如何进行熔断？
--   熔断框架都有哪些？具体实现原理知道吗？
--   [熔断框架如何做技术选型？选用 Sentinel 还是 Hystrix？](./sentinel-vs-hystrix.md)
+## Circuit Breaking
 
-## 降级
+-   How to implement circuit breaking for fault tolerance?
+-   What circuit breaking frameworks exist and how do they function under the hood?
+-   [Framework Comparison: Sentinel vs. Hystrix Tech Selection](./sentinel-vs-hystrix.md)
 
--   如何进行降级？
+## Service Degradation
 
----
-
-## 公众号
-
-[Doocs](https://github.com/doocs) 技术社区旗下唯一公众号「**Doocs**」​，欢迎扫码关注，**专注分享技术领域相关知识及行业最新资讯**。当然，也可以加我个人微信（备注：GitHub），拉你进技术交流群。
-
-<table>
-  <tr>
-    <td align="center" style="width: 260px;">
-      <img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/images/qrcode-for-doocs.png" style="width: 400px;"><br>
-    </td>
-    <td align="center" style="width: 260px;">
-      <img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/images/qrcode-for-yanglbme.png" style="width: 400px;"><br>
-    </td>
-  </tr>
-</table>
-
-关注「**Doocs**」公众号，回复 **PDF**，即可获取本项目离线 PDF 文档（283 页精华），学习更加方便！
-
-<img src="https://cdn-doocs.oss-cn-shenzhen.aliyuncs.com/gh/doocs/advanced-java@main/images/pdf.png" style="width: 600px;"><br>
+-   How to perform service degradation during peak load traffic?

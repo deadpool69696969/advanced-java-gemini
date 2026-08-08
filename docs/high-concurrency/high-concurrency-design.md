@@ -41,7 +41,7 @@
 -   读写分离
 -   ElasticSearch
 
-![high-concurrency-system-design](./images/high-concurrency-system-design.png)
+![high-concurrency-system-design](./images/high-concurrency-system-design.svg)
 
 ### 系统拆分
 

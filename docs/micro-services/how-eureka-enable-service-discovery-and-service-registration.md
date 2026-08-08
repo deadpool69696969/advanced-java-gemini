@@ -1,126 +1,127 @@
-# 服务发现组件 Eureka 的几个主要调用过程
+# Key Invocation Processes in the Eureka Service Discovery Component
 
-## 前言
+## Introduction
 
-现在流行的微服务体系结构正在改变我们构建应用程序的方式，从单一的单体服务转变为越来越小的可单独部署的服务（称为 `微服务` ），共同构成了我们的应用程序。当进行一个业务时不可避免就会存在多个服务之间调用，假如一个服务 A 要访问在另一台服务器部署的服务 B，那么前提是服务 A 要知道服务 B 所在机器的 IP 地址和服务对应的端口，最简单的方式就是让服务 A 自己去维护一份服务 B 的配置（包含 IP 地址和端口等信息），但是这种方式有几个明显的缺点：随着我们调用服务数量的增加，配置文件该如何维护；缺乏灵活性，如果服务 B 改变 IP 地址或者端口，服务 A 也要修改相应的文件配置；还有一个就是进行服务的动态扩容或缩小不方便。
-一个比较好的解决方案就是 `服务发现（Service Discovery）` 。它抽象出来了一个注册中心，当一个新的服务上线时，它会将自己的 IP 和端口注册到注册中心去，会对注册的服务进行定期的心跳检测，当发现服务状态异常时将其从注册中心剔除下线。服务 A 只要从注册中心中获取服务 B 的信息即可，即使当服务 B 的 IP 或者端口变更了，服务 A 也无需修改，从一定程度上解耦了服务。服务发现目前业界有很多开源的实现，比如 `apache` 的 [zookeeper](https://github.com/apache/zookeeper)、 `Netflix` 的 [eureka](https://github.com/Netflix/eureka)、 `hashicorp` 的 [consul](https://github.com/hashicorp/consul)、 `CoreOS` 的 [etcd](https://github.com/etcd-io/etcd)。
+The currently popular microservices architecture is transforming how we build applications, shifting from monolithic services to increasingly smaller, independently deployable services (known as **microservices**) that collectively form our applications. When performing business operations, inter-service communication is inevitable. If Service A needs to access Service B deployed on another server, the prerequisite is that Service A must know the IP address and port of the machine where Service B resides. The simplest approach is for Service A to maintain a configuration file for Service B (containing the IP address, port, etc.). However, this approach has several obvious drawbacks: as the number of services increases, maintaining configuration files becomes difficult; it lacks flexibility—if Service B changes its IP or port, Service A must also update its corresponding configuration; and it is inconvenient for dynamic scaling (adding or removing instances).
 
-## Eureka 是什么
+A better solution is **Service Discovery**. It abstracts a registry: when a new service goes online, it registers its own IP and port with the registry. The registry performs periodic heartbeat checks on registered services and removes them if they are found to be in an abnormal state. Service A only needs to fetch Service B's information from the registry. Even if Service B's IP or port changes, Service A does not need to make any modifications, which decouples the services to a certain extent. There are many open-source implementations of service discovery in the industry, such as Apache's [zookeeper](https://github.com/apache/zookeeper), Netflix's [eureka](https://github.com/Netflix/eureka), HashiCorp's [consul](https://github.com/hashicorp/consul), and CoreOS's [etcd](https://github.com/etcd-io/etcd).
 
-`Eureka` 在 [GitHub](https://github.com/Netflix/eureka) 上对其的定义为
+## What is Eureka?
+
+The definition of `Eureka` on [GitHub](https://github.com/Netflix/eureka) is:
 
 > Eureka is a REST (Representational State Transfer) based service that is primarily used in the AWS cloud for locating services for the purpose of load balancing and failover of middle-tier servers.
 
 At Netflix, Eureka is used for the following purposes apart from playing a critical part in mid-tier load balancing.
 
-`Eureka` 是由 [Netflix](https://www.netflix.com) 公司开源，采用的是 Client / Server 模式进行设计，基于 http 协议和使用 Restful Api 开发的服务注册与发现组件，提供了完整的服务注册和服务发现，可以和 `Spring Cloud` 无缝集成。其中 Server 端扮演着服务注册中心的角色，主要是为 Client 端提供服务注册和发现等功能，维护着 Client 端的服务注册信息，同时定期心跳检测已注册的服务当不可用时将服务剔除下线，Client 端可以通过 Server 端获取自身所依赖服务的注册信息，从而完成服务间的调用。遗憾的是从其官方的 [github wiki](https://github.com/Netflix/eureka/wik) 可以发现，2.0 版本已经不再开源。但是不影响我们对其进行深入了解，毕竟服务注册、服务发现相对来说还是比较基础和通用的，其它开源实现框架的思想也是想通的。
+`Eureka` is open-sourced by [Netflix](https://www.netflix.com). It is designed using a Client/Server model, based on the HTTP protocol and RESTful APIs. It provides comprehensive service registration and discovery and integrates seamlessly with `Spring Cloud`. The Server side acts as a service registry, primarily providing service registration and discovery functions for the Client side, maintaining the Client's service registration information, and periodically performing heartbeat checks to remove unavailable services. The Client side can obtain registration information for its dependent services from the Server side, thereby completing inter-service calls. Unfortunately, as noted on its official [GitHub wiki](https://github.com/Netflix/eureka/wiki), version 2.0 is no longer open-sourced. However, this does not hinder our in-depth understanding, as service registration and discovery are relatively fundamental and universal concepts, and the underlying logic of other open-source frameworks is similar.
 
-## 服务注册中心（Eureka Server）
+## Service Registry (Eureka Server)
 
-我们在项目中引入 `Eureka Server` 的相关依赖，然后在启动类加上注解 `@EnableEurekaServer` ，就可以将其作为注册中心，启动服务后访问页面如下：
+By adding the `Eureka Server` dependency to our project and annotating the startup class with `@EnableEurekaServer`, we can turn it into a registry. After starting the service, the page appears as follows:
 
 ![eureka-server-homepage.png](./images/eureka-server-homepage.png)
 
-我们继续添加两个模块 `service-provider` ， `service-consumer` ，然后在启动类加上注解 `@EnableEurekaClient` 并指定注册中心地址为我们刚刚启动的 `Eureka Server` ，再次访问可以看到两个服务都已经注册进来了。
+We continue by adding two modules, `service-provider` and `service-consumer`, and annotating their startup classes with `@EnableEurekaClient`, specifying the registry address as the `Eureka Server` we just started. Accessing the page again shows that both services have been registered.
 
 ![eureka-instance-registered-currently.png](./images/eureka-instance-registered-currently.png)
 
-可以看到 `Eureka` 的使用非常简单，只需要添加几个注解和配置就实现了服务注册和服务发现，接下来我们看看它是如何实现这些功能的。
+As you can see, using `Eureka` is very simple; it only requires a few annotations and configurations to implement service registration and discovery. Next, let's look at how these functions are implemented.
 
-### 服务注册（Register）
+### Service Registration (Register)
 
-注册中心提供了服务注册接口，用于当有新的服务启动后进行调用来实现服务注册，或者心跳检测到服务状态异常时，变更对应服务的状态。服务注册就是发送一个 `POST` 请求带上当前实例信息到类 `ApplicationResource` 的 `addInstance` 方法进行服务注册。
+The registry provides a service registration interface for new services to call upon startup, or for updating the status of a service when a heartbeat check detects an abnormality. Service registration involves sending a `POST` request containing the current instance information to the `addInstance` method of the `ApplicationResource` class.
 
 ![eureka-server-applicationresource-addinstance.png](./images/eureka-server-applicationresource-addinstance.png)
 
-可以看到方法调用了类 `PeerAwareInstanceRegistryImpl` 的 `register` 方法，该方法主要分为两步：
+As shown, the method calls the `register` method of the `PeerAwareInstanceRegistryImpl` class. This method is divided into two main steps:
 
-1. 调用父类 `AbstractInstanceRegistry` 的 `register` 方法把当前服务注册到注册中心
-2. 调用 `replicateToPeers` 方法使用异步的方式向其它的 `Eureka Server` 节点同步服务注册信息
+1. Call the `register` method of the parent class `AbstractInstanceRegistry` to register the current service to the registry.
+2. Call the `replicateToPeers` method to asynchronously synchronize the service registration information to other `Eureka Server` nodes.
 
-服务注册信息保存在一个嵌套的 `map` 中，它的结构如下：
+Service registration information is stored in a nested `map` with the following structure:
 
 ![eureka-server-registry-structure.png](./images/eureka-server-registry-structure.png)
 
-第一层 `map` 的 `key` 是应用名称（对应 `Demo` 里的 `SERVICE-PROVIDER` ），第二层 `map` 的 `key` 是应用对应的实例名称（对应 `Demo` 里的 `mghio-mbp:service-provider:9999` ），一个应用可以有多个实例，主要调用流程如下图所示：
+The `key` of the first-level `map` is the application name (corresponding to `SERVICE-PROVIDER` in the demo), and the `key` of the second-level `map` is the instance name (corresponding to `mghio-mbp:service-provider:9999` in the demo). An application can have multiple instances. The main invocation process is shown in the figure below:
 
 ![eureka-server-register-sequence-chart.png](./images/eureka-server-register-sequence-chart.png)
 
-### 服务续约（Renew）
+### Service Renewal (Renew)
 
-服务续约会由服务提供者（比如 `Demo` 中的 `service-provider` ）定期调用，类似于心跳，用来告知注册中心 `Eureka Server` 自己的状态，避免被 `Eureka Server` 认为服务失效将其剔除下线。服务续约就是发送一个 `PUT` 请求带上当前实例信息到类 `InstanceResource` 的 `renewLease` 方法进行服务续约操作。
+Service renewal is periodically called by the service provider (e.g., `service-provider` in the demo). Similar to a heartbeat, it is used to inform the `Eureka Server` of its status to prevent the `Eureka Server` from considering the service invalid and removing it. Service renewal involves sending a `PUT` request containing the current instance information to the `renewLease` method of the `InstanceResource` class.
 
 ![eureka-server-instanceresource-renew.png](./images/eureka-server-instanceresource-renew.png)
 
-进入到 `PeerAwareInstanceRegistryImpl` 的 `renew` 方法可以看到，服务续约步骤大体上和服务注册一致，先更新当前 `Eureka Server` 节点的状态，服务续约成功后再用异步的方式同步状态到其它 `Eureka Server` 节上，主要调用流程如下图所示：
+Entering the `renew` method of `PeerAwareInstanceRegistryImpl`, we can see that the service renewal steps are generally consistent with service registration: first, update the status of the current `Eureka Server` node, and after a successful renewal, asynchronously synchronize the status to other `Eureka Server` nodes. The main invocation process is shown in the figure below:
 
 ![eureka-server-renew-sequence-chart.png](./images/eureka-server-renew-sequence-chart.png)
 
-### 服务下线（Cancel）
+### Service Cancellation (Cancel)
 
-当服务提供者（比如 `Demo` 中的 `service-provider` ）停止服务时，会发送请求告知注册中心 `Eureka Server` 进行服务剔除下线操作，防止服务消费者从注册中心调用到不存在的服务。服务下线就是发送一个 `DELETE` 请求带上当前实例信息到类 `InstanceResource` 的 `cancelLease` 方法进行服务剔除下线操作。
+When a service provider (e.g., `service-provider` in the demo) stops, it sends a request to inform the `Eureka Server` to perform a service cancellation, preventing service consumers from calling non-existent services. Service cancellation involves sending a `DELETE` request containing the current instance information to the `cancelLease` method of the `InstanceResource` class.
 
 ![eureka-server-instanceresource-cancellease.png](./images/eureka-server-instanceresource-cancellease.png)
 
-进入到 `PeerAwareInstanceRegistryImpl` 的 `cancel` 方法可以看到，服务续约步骤大体上和服务注册一致，先在当前 `Eureka Server` 节点剔除下线该服务，服务下线成功后再用异步的方式同步状态到其它 `Eureka Server` 节上，主要调用流程如下图所示：
+Entering the `cancel` method of `PeerAwareInstanceRegistryImpl`, we can see that the steps are generally consistent with service registration: first, remove the service from the current `Eureka Server` node, and after successful cancellation, asynchronously synchronize the status to other `Eureka Server` nodes. The main invocation process is shown in the figure below:
 
 ![eureka-server-cancellease-sequence-chart.png](./images/eureka-server-cancellease-sequence-chart.png)
 
-### 服务剔除（Eviction）
+### Service Eviction (Eviction)
 
-服务剔除是注册中心 `Eureka Server` 在启动时就启动一个守护线程 `evictionTimer` 来定期（默认为 `60` 秒）执行检测服务的，判断标准就是超过一定时间没有进行 `Renew` 的服务，默认的失效时间是 `90` 秒，也就是说当一个已注册的服务在 `90` 秒内没有向注册中心 `Eureka Server` 进行服务续约（Renew），就会被从注册中心剔除下线。失效时间可以通过配置 `eureka.instance.leaseExpirationDurationInSeconds` 进行修改，定期执行检测服务可以通过配置 `eureka.server.evictionIntervalTimerInMs` 进行修改，主要调用流程如下图所示：
+Service eviction is performed by a daemon thread `evictionTimer` started by the `Eureka Server` upon initialization. It periodically (default is 60 seconds) checks for services that have not performed a `Renew` within a certain period. The default expiration time is 90 seconds, meaning if a registered service does not perform a `Renew` with the `Eureka Server` within 90 seconds, it will be evicted from the registry. The expiration time can be modified via the `eureka.instance.leaseExpirationDurationInSeconds` configuration, and the periodic check interval can be modified via `eureka.server.evictionIntervalTimerInMs`. The main invocation process is shown in the figure below:
 
 ![eureka-server-evict-sequence-chart.png](./images/eureka-server-evict-sequence-chart.png)
 
-## 服务提供者（Service Provider）
+## Service Provider (Service Provider)
 
-对于服务提供方（比如 `Demo` 中的 `service-provider` 服务）来说，主要有三大类操作，分别为 `服务注册（Register）` 、 `服务续约（Renew）` 、 `服务下线（Cancel）` ，接下来看看这三个操作是如何实现的。
+For a service provider (e.g., the `service-provider` service in the demo), there are three main types of operations: `Service Registration (Register)`, `Service Renewal (Renew)`, and `Service Cancellation (Cancel)`. Let's look at how these three operations are implemented.
 
-### 服务注册（Register）
+### Service Registration (Register)
 
-一个服务要对外提供服务，首先要在注册中心 `Eureka Server` 进行服务相关信息注册，能进行这一步的前提是你要配置 `eureka.client.register-with-eureka=true` ，这个默认值为 `true` ，注册中心不需要把自己注册到注册中心去，把这个配置设为 `false` ，这个调用比较简单，主要调用流程如下图所示：
+For a service to provide external functionality, it must first register its information with the `Eureka Server`. The prerequisite for this step is to set `eureka.client.register-with-eureka=true` (the default value is `true`). The registry itself does not need to register with itself; you can set this to `false`. This call is relatively simple. The main invocation process is shown in the figure below:
 
 ![eureka-service-provider-register-sequence-chart.png](./images/eureka-server-register-sequence-chart.png)
 
-### 服务续约（Renew）
+### Service Renewal (Renew)
 
-服务续约是由服务提供者方定期（默认为 `30` 秒）发起心跳的，主要是用来告知注册中心 `Eureka Server` 自己状态是正常的还活着，可以通过配置 `eureka.instance.lease-renewal-interval-in-seconds` 来修改，当然服务续约的前提是要配置 `eureka.client.register-with-eureka=true` ，将该服务注册到注册中心中去，主要调用流程如下图所示：
+Service renewal is initiated periodically (default is 30 seconds) by the service provider as a heartbeat to inform the `Eureka Server` that it is alive and healthy. This can be modified via the `eureka.instance.lease-renewal-interval-in-seconds` configuration. Of course, the prerequisite for service renewal is that `eureka.client.register-with-eureka=true` is configured to register the service with the registry. The main invocation process is shown in the figure below:
 
 ![eureka-service-provider-renew-sequence-chart.png](./images/eureka-service-provider-renew-sequence-chart.png)
 
-### 服务下线（Cancel）
+### Service Cancellation (Cancel)
 
-当服务提供者方服务停止时，要发送 `DELETE` 请求告知注册中心 `Eureka Server` 自己已经下线，好让注册中心将自己剔除下线，防止服务消费方从注册中心获取到不可用的服务。这个过程实现比较简单，在类 `DiscoveryClient` 的 `shutdown` 方法加上注解 `@PreDestroy` ，当服务停止时会自动触发服务剔除下线，执行服务下线逻辑，主要调用流程如下图所示：
+When a service provider stops, it must send a `DELETE` request to inform the `Eureka Server` that it has gone offline, allowing the registry to remove it and prevent service consumers from obtaining an unavailable service. This process is simple: the `shutdown` method of the `DiscoveryClient` class is annotated with `@PreDestroy`, which automatically triggers the service cancellation logic when the service stops. The main invocation process is shown in the figure below:
 
 ![eureka-service-provider-cancel-sequence-chart.png](./images/eureka-service-provider-cancel-sequence-chart.png)
 
-## 服务消费者（Service Consumer）
+## Service Consumer (Service Consumer)
 
-这里的服务消费者如果不需要被其它服务调用的话，其实只会涉及到两个操作，分别是从注册中心 `获取服务列表（Fetch）` 和 `更新服务列表（Update）` 。如果同时也需要注册到注册中心对外提供服务的话，那么剩下的过程和上文提到的服务提供者是一致的，这里不再阐述，接下来看看这两个操作是如何实现的。
+If a service consumer does not need to be called by other services, it only involves two operations: `Fetching the Service List (Fetch)` and `Updating the Service List (Update)` from the registry. If it also needs to register with the registry to provide services, the remaining processes are identical to those of the service provider mentioned above, so they will not be repeated here. Let's look at how these two operations are implemented.
 
-### 获取服务列表（Fetch）
+### Fetching the Service List (Fetch)
 
-服务消费者方启动之后首先肯定是要先从注册中心 `Eureka Server` 获取到可用的服务列表同时本地也会缓存一份。这个获取服务列表的操作是在服务启动后 `DiscoverClient` 类实例化的时候执行的。
+After the service consumer starts, it must first fetch the available service list from the `Eureka Server` and cache it locally. This fetch operation is executed when the `DiscoveryClient` class is instantiated after the service starts.
 
 ![eureka-service-consumer-fetchregistry.png](./images/eureka-service-consumer-fetchregistry.png)
 
-可以看出，能发生这个获取服务列表的操作前提是要保证配置了 `eureka.client.fetch-registry=true` ，该配置的默认值为 `true` ，主要调用流程如下图所示：
+As shown, the prerequisite for this fetch operation is that `eureka.client.fetch-registry=true` is configured (the default value is `true`). The main invocation process is shown in the figure below:
 
 ![eureka-service-consumer-fetch-sequence-chart.png](./images/eureka-service-consumer-fetch-sequence-chart.png)
 
-### 更新服务列表（Update）
+### Updating the Service List (Update)
 
-由上面的 `获取服务列表（Fetch）` 操作过程可知，本地也会缓存一份，所以这里需要定期的去到注册中心 `Eureka Server` 获取服务的最新配置，然后比较更新本地缓存，这个更新的间隔时间可以通过配置 `eureka.client.registry-fetch-interval-seconds` 修改，默认为 `30` 秒，能进行这一步更新服务列表的前提是你要配置 `eureka.client.register-with-eureka=true` ，这个默认值为 `true` 。主要调用流程如下图所示：
+As seen in the `Fetching the Service List (Fetch)` process, the service list is cached locally. Therefore, it is necessary to periodically fetch the latest configuration from the `Eureka Server` and update the local cache. The update interval can be modified via the `eureka.client.registry-fetch-interval-seconds` configuration (default is 30 seconds). The prerequisite for this update is that `eureka.client.register-with-eureka=true` is configured (the default value is `true`). The main invocation process is shown in the figure below:
 
 ![eureka-service-consumer-update-sequence-chart.png](./images/eureka-service-consumer-update-sequence-chart.png)
 
-## 总结
+## Summary
 
-工作中项目使用的是 `Spring Cloud` 技术栈，它有一套非常完善的开源代码来整合 `Eureka` ，使用起来非常方便。之前都是直接加注解和修改几个配置属性一气呵成的，没有深入了解过源码实现，本文主要是阐述了服务注册、服务发现等相关过程和实现方式，对 `Eureka` 服务发现组件有了更近一步的了解。
+In our work, we use the `Spring Cloud` technology stack, which provides a very mature set of open-source code to integrate `Eureka`, making it very convenient to use. Previously, I would simply add annotations and modify a few configuration properties without delving into the source code implementation. This article has detailed the processes and implementation methods of service registration and discovery, providing a deeper understanding of the `Eureka` service discovery component.
 
 ---
 
-参考文章
+References
 
 [Netflix Eureka](https://github.com/Netflix/eureka)
 

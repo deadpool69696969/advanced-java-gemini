@@ -1,75 +1,77 @@
-# 如何保证消息的可靠性传输？
+# How to Ensure Reliable Message Transmission?
 
-## 面试题
+## Interview Question
 
-如何保证消息的可靠性传输？或者说，如何处理消息丢失的问题？
+How do you ensure reliable message transmission? Alternatively, how do you handle the problem of message loss?
 
-## 面试官心理分析
+## Interviewer's Psychological Analysis
 
-这个是肯定的，用 MQ 有个基本原则，就是**数据不能多一条，也不能少一条**，不能多，就是前面说的[重复消费和幂等性问题](./how-to-ensure-that-messages-are-not-repeatedly-consumed.md)。不能少，就是说这数据别搞丢了。那这个问题你必须得考虑一下。
+This is a given. There is a fundamental principle when using an MQ: **data must neither be duplicated nor lost**. 
 
-如果说你这个是用 MQ 来传递非常核心的消息，比如说计费、扣费的一些消息，那必须确保这个 MQ 传递过程中**绝对不会把计费消息给弄丢**。
+"No duplication" refers to the aforementioned [issues of repeated consumption and idempotency](./how-to-ensure-that-messages-are-not-repeatedly-consumed.md). "No loss" means that data must not be dropped. You must consider this problem carefully.
 
-## 面试题剖析
+If you are using an MQ to transmit critical messages, such as billing or deduction events, you must ensure that **billing messages are never lost** during transmission through the MQ.
 
-数据的丢失问题，可能出现在生产者、MQ、消费者中，咱们从 RabbitMQ 和 Kafka 分别来分析一下吧。
+## Interview Analysis
+
+Data loss can occur at the producer, the MQ, or the consumer. Let's analyze this separately for RabbitMQ and Kafka.
 
 ### RabbitMQ
 
 ![rabbitmq-message-lose](./images/rabbitmq-message-lose.png)
 
-#### 生产者弄丢了数据
+#### Producer Loses Data
 
-生产者将数据发送到 RabbitMQ 的时候，可能数据就在半路给搞丢了，因为网络问题啥的，都有可能。
+When the producer sends data to RabbitMQ, the data might be lost halfway due to network issues or other reasons.
 
-此时可以选择用 RabbitMQ 提供的事务功能，就是生产者**发送数据之前**开启 RabbitMQ 事务 `channel.txSelect()` ，然后发送消息，如果消息没有成功被 RabbitMQ 接收到，那么生产者会收到异常报错，此时就可以回滚事务 `channel.txRollback()` ，然后重试发送消息；如果收到了消息，那么可以提交事务 `channel.txCommit()` 。
+At this point, you can choose to use the transaction feature provided by RabbitMQ. Before **sending data**, the producer enables the RabbitMQ transaction via `channel.txSelect()`, and then sends the message. If the message is not successfully received by RabbitMQ, the producer will receive an exception error, allowing it to roll back the transaction using `channel.txRollback()` and retry sending the message. If the message is received, the transaction can be committed via `channel.txCommit()`.
 
 ```java
 try {
-    // 通过工厂创建连接
+    // Create a connection via the factory
     connection = factory.newConnection();
-    // 获取通道
+    // Get a channel
     channel = connection.createChannel();
-    // 开启事务
+    // Enable transaction
     channel.txSelect();
 
-    // 这里发送消息
+    // Send the message here
     channel.basicPublish(exchange, routingKey, MessageProperties.PERSISTENT_TEXT_PLAIN, msg.getBytes());
 
-    // 模拟出现异常
+    // Simulate an exception
     int result = 1 / 0;
 
-    // 提交事务
+    // Commit transaction
     channel.txCommit();
 } catch (IOException | TimeoutException e) {
-    // 捕捉异常，回滚事务
+    // Catch exception and roll back transaction
     channel.txRollback();
 }
 ```
 
-但是问题是，RabbitMQ 事务机制（同步）一搞，基本上**吞吐量会下来，因为太耗性能**。
+However, the problem with RabbitMQ's transaction mechanism (which is synchronous) is that **throughput drops drastically because it is extremely performance-intensive**.
 
-所以一般来说，如果你要确保说写 RabbitMQ 的消息别丢，可以开启 `confirm` 模式，在生产者那里设置开启 `confirm` 模式之后，你每次写的消息都会分配一个唯一的 id，然后如果写入了 RabbitMQ 中，RabbitMQ 会给你回传一个 `ack` 消息，告诉你说这个消息 ok 了。如果 RabbitMQ 没能处理这个消息，会回调你的一个 `nack` 接口，告诉你这个消息接收失败，你可以重试。而且你可以结合这个机制自己在内存里维护每个消息 id 的状态，如果超过一定时间还没接收到这个消息的回调，那么你可以重发。
+Therefore, generally speaking, if you want to ensure that messages written to RabbitMQ are not lost, you can enable the `confirm` mode. After enabling the `confirm` mode on the producer side, every message you write is assigned a unique ID. Once the message is written to RabbitMQ, RabbitMQ will send back an `ack` message telling you that the message is OK. If RabbitMQ fails to process the message, it will invoke your `nack` interface callback, telling you that message reception failed, and you can then retry. Additionally, you can combine this mechanism with in-memory tracking of each message ID's state; if no callback is received for a message after a certain period, you can resend it.
 
-事务机制和 `confirm` 机制最大的不同在于，**事务机制是同步的**，你提交一个事务之后会**阻塞**在那儿，但是 `confirm` 机制是**异步**的，你发送个消息之后就可以发送下一个消息，然后那个消息 RabbitMQ 接收了之后会异步回调你的一个接口通知你这个消息接收到了。
+The biggest difference between the transaction mechanism and the `confirm` mechanism is that **the transaction mechanism is synchronous**—after submitting a transaction, you will be **blocked** there. In contrast, **the `confirm` mechanism is asynchronous**—after sending a message, you can immediately send the next one, and once RabbitMQ receives that message, it will asynchronously callback an interface to notify you that the message has been received.
 
-所以一般在生产者这块**避免数据丢失**，都是用 `confirm` 机制的。
+Hence, the `confirm` mechanism is generally used on the producer side to **prevent data loss**.
 
-> 已经在 transaction 事务模式的 channel 是不能再设置成 confirm 模式的，即这两种模式是不能共存的。
+> A channel that is already in transaction mode cannot be set to confirm mode; that is, these two modes cannot coexist.
 
-客户端实现生产者 `confirm` 有 3 种方式：
+There are 3 ways for clients to implement producer `confirm`:
 
-1.**普通 confirm 模式**：每发送一条消息后，调用 `waitForConfirms()` 方法，等待服务器端 confirm，如果服务端返回 false 或者在一段时间内都没返回，客户端可以进行消息重发。
+1. **Normal confirm mode**: After sending each message, call the `waitForConfirms()` method and wait for the server-side confirmation. If the server returns `false` or fails to return within a certain period, the client can resend the message.
 
 ```java
 channel.basicPublish(ConfirmConfig.exchangeName, ConfirmConfig.routingKey, MessageProperties.PERSISTENT_TEXT_PLAIN, ConfirmConfig.msg_10B.getBytes());
 if (!channel.waitForConfirms()) {
-    // 消息发送失败
+    // Message sending failed
     // ...
 }
 ```
 
-2.**批量 confirm 模式**：每发送一批消息后，调用 `waitForConfirms()` 方法，等待服务端 confirm。
+2. **Batch confirm mode**: After sending a batch of messages, call the `waitForConfirms()` method and wait for the server-side confirmation.
 
 ```java
 channel.confirmSelect();
@@ -77,12 +79,12 @@ for (int i = 0; i < batchCount; ++i) {
     channel.basicPublish(ConfirmConfig.exchangeName, ConfirmConfig.routingKey, MessageProperties.PERSISTENT_TEXT_PLAIN, ConfirmConfig.msg_10B.getBytes());
 }
 if (!channel.waitForConfirms()) {
-    // 消息发送失败
+    // Message sending failed
     // ...
 }
 ```
 
-3.**异步 confirm 模式**：提供一个回调方法，服务端 confirm 了一条或者多条消息后客户端会回调这个方法。
+3. **Asynchronous confirm mode**: Provide a callback method. After the server confirms one or more messages, the client will have this method invoked via a callback.
 
 ```java
 SortedSet<Long> confirmSet = Collections.synchronizedSortedSet(new TreeSet<Long>());
@@ -113,98 +115,96 @@ while (true) {
 }
 ```
 
-#### RabbitMQ 弄丢了数据
+#### RabbitMQ Loses Data
 
-就是 RabbitMQ 自己弄丢了数据，这个你必须**开启 RabbitMQ 的持久化**，就是消息写入之后会持久化到磁盘，哪怕是 RabbitMQ 自己挂了，**恢复之后会自动读取之前存储的数据**，一般数据不会丢。除非极其罕见的是，RabbitMQ 还没持久化，自己就挂了，**可能导致少量数据丢失**，但是这个概率较小。
+This refers to RabbitMQ itself losing data. To prevent this, you must **enable RabbitMQ's persistence feature**. Once messages are written, they are persisted to disk. Even if RabbitMQ itself crashes, **it will automatically read the previously stored data upon recovery**, and generally, data will not be lost. The only extremely rare exception is if RabbitMQ crashes before it has time to persist the data to disk, which **may lead to a small amount of data loss**, but this probability is quite low.
 
-设置持久化有**两个步骤**：
+Setting up persistence requires **two steps**:
 
--   创建 queue 的时候将其设置为持久化。这样就可以保证 RabbitMQ 持久化 queue 的元数据，但是它是不会持久化 queue 里的数据的。
+- Set the queue to be durable when creating it. This ensures that RabbitMQ persists the queue's metadata, but it does not yet persist the messages inside the queue.
+- Second, set the message's `deliveryMode` to 2 when sending the message. This marks the message as persistent, causing RabbitMQ to persist the message to disk.
 
--   第二个是发送消息的时候将消息的 `deliveryMode` 设置为 2。就是将消息设置为持久化的，此时 RabbitMQ 就会将消息持久化到磁盘上去。
+Both persistence settings must be applied simultaneously. Even if RabbitMQ crashes and restarts, it will recover the queue and the data within the queue from disk.
 
-必须要同时设置这两个持久化才行，RabbitMQ 哪怕是挂了，再次重启，也会从磁盘上重启恢复 queue，恢复这个 queue 里的数据。
+Note that even if you enable the persistence mechanism in RabbitMQ, there is still a scenario where a message is written to RabbitMQ but crashes before it can be flushed to disk, resulting in the loss of a small amount of data in memory.
 
-注意，哪怕是你给 RabbitMQ 开启了持久化机制，也有一种可能，就是这个消息写到了 RabbitMQ 中，但是还没来得及持久化到磁盘上，结果不巧，此时 RabbitMQ 挂了，就会导致内存里的一点点数据丢失。
+Therefore, persistence can be combined with the producer-side `confirm` mechanism. An `ack` is only sent to the producer after the message has been persisted to disk. Thus, even if RabbitMQ crashes and data is lost before disk persistence occurs, the producer will not receive the `ack` and can safely resend the message.
 
-所以，持久化可以跟生产者那边的 `confirm` 机制配合起来，只有消息被持久化到磁盘之后，才会通知生产者 `ack` 了，所以哪怕是在持久化到磁盘之前，RabbitMQ 挂了，数据丢了，生产者收不到 `ack` ，你也是可以自己重发的。
+#### Consumer Loses Data
 
-#### 消费端弄丢了数据
+If RabbitMQ loses data on the consumer side, it is primarily because **you just consumed the message, haven't processed it yet, and the process crashes**, such as during a restart. This is awkward because RabbitMQ assumes you have already consumed it, and the data is lost.
 
-RabbitMQ 如果丢失了数据，主要是因为你消费的时候，**刚消费到，还没处理，结果进程挂了**，比如重启了，那么就尴尬了，RabbitMQ 认为你都消费了，这数据就丢了。
+To solve this, you must use the `ack` mechanism provided by RabbitMQ. Simply put, you must disable RabbitMQ's automatic `ack` (which can be done via an API call) and manually trigger an `ack` in your code only after you have successfully processed the message. If you haven't finished processing, you don't send the `ack`. RabbitMQ will then realize you haven't finished, and it will reassign the consumption task to another consumer. Thus, the message is not lost.
 
-这个时候得用 RabbitMQ 提供的 `ack` 机制，简单来说，就是你必须关闭 RabbitMQ 的自动 `ack` ，可以通过一个 api 来调用就行，然后每次你自己代码里确保处理完的时候，再在程序里 `ack` 一把。这样的话，如果你还没处理完，不就没有 `ack` 了？那 RabbitMQ 就认为你还没处理完，这个时候 RabbitMQ 会把这个消费分配给别的 consumer 去处理，消息是不会丢的。
-
-> 为了保证消息从队列中可靠地到达消费者，RabbitMQ 提供了消息确认机制。消费者在声明队列时，可以指定 noAck 参数，当 noAck=false，RabbitMQ 会等待消费者显式发回 ack 信号后，才从内存（和磁盘，如果是持久化消息）中移去消息。否则，一旦消息被消费者消费，RabbitMQ 会在队列中立即删除它。
+> To ensure that messages reliably reach consumers from the queue, RabbitMQ provides a message acknowledgment mechanism. When declaring a queue, consumers can specify the `noAck` parameter. When `noAck=false`, RabbitMQ waits for the consumer to explicitly send back an `ack` signal before removing the message from memory (and disk, if it is a persistent message). Otherwise, once a message is consumed by a consumer, RabbitMQ immediately deletes it from the queue.
 
 ![rabbitmq-message-lose-solution](./images/rabbitmq-message-lose-solution.png)
 
 ### Kafka
 
-#### 消费端弄丢了数据
+#### Consumer Loses Data
 
-唯一可能导致消费者弄丢数据的情况，就是说，你消费到了这个消息，然后消费者那边**自动提交了 offset**，让 Kafka 以为你已经消费好了这个消息，但其实你才刚准备处理这个消息，你还没处理，你自己就挂了，此时这条消息就丢咯。
+The only scenario that can cause a consumer to lose data is if you consume the message, and the consumer side **automatically commits the offset**, making Kafka think you have already processed the message, when in reality you have just started processing it and your process crashes. At this point, the message is lost.
 
-这不是跟 RabbitMQ 差不多吗，大家都知道 Kafka 会自动提交 offset，那么只要**关闭自动提交** offset，在处理完之后自己手动提交 offset，就可以保证数据不会丢。但是此时确实还是**可能会有重复消费**，比如你刚处理完，还没提交 offset，结果自己挂了，此时肯定会重复消费一次，自己保证幂等性就好了。
+Isn't this similar to RabbitMQ? Since everyone knows Kafka automatically commits offsets, you just need to **disable automatic offset commitment** and manually commit the offset only after processing is complete to ensure data is not lost. However, this may still **result in duplicate consumption**—for example, if you just finished processing but haven't yet committed the offset when your process crashes, it will certainly be consumed once more. You just need to handle idempotency on your end.
 
-生产环境碰到的一个问题，就是说我们的 Kafka 消费者消费到了数据之后是写到一个内存的 queue 里先缓冲一下，结果有的时候，你刚把消息写入内存 queue，然后消费者会自动提交 offset。然后此时我们重启了系统，就会导致内存 queue 里还没来得及处理的数据就丢失了。
+A problem encountered in our production environment was that our Kafka consumers would write data into an in-memory queue for buffering upon consumption. Sometimes, right after writing the message to the in-memory queue, the consumer would automatically commit the offset. If we restarted the system at that exact moment, the data sitting in the in-memory queue that hadn't been processed yet would be lost.
 
-#### Kafka 弄丢了数据
+#### Kafka Loses Data
 
-这块比较常见的一个场景，就是 Kafka 某个 broker 宕机，然后重新选举 partition 的 leader。大家想想，要是此时其他的 follower 刚好还有些数据没有同步，结果此时 leader 挂了，然后选举某个 follower 成 leader 之后，不就少了一些数据？这就丢了一些数据啊。
+A common scenario here is when a Kafka broker goes down and triggers a new partition leader election. Imagine if other followers still have some un-synchronized data at that moment, and the leader dies. Once a follower is elected as the new leader, some data will be missing, resulting in data loss.
 
-生产环境也遇到过，我们也是，之前 Kafka 的 leader 机器宕机了，将 follower 切换为 leader 之后，就会发现说这个数据就丢了。
+We have also encountered this in our production environment: a Kafka leader machine went down, and after switching a follower to become the leader, we found that data had been lost.
 
-所以此时一般是要求起码设置如下 4 个参数：
+Therefore, it is generally required to configure at least the following 4 parameters:
 
--   给 topic 设置 `replication.factor` 参数：这个值必须大于 1，要求每个 partition 必须有至少 2 个副本。
--   在 Kafka 服务端设置 `min.insync.replicas` 参数：这个值必须大于 1，这个是要求一个 leader 至少感知到有至少一个 follower 还跟自己保持联系，没掉队，这样才能确保 leader 挂了还有一个 follower 吧。
--   在 producer 端设置 `acks=all` ：这个是要求每条数据，必须是**写入所有 replica 之后，才能认为是写成功了**。
--   在 producer 端设置 `retries=MAX` （很大很大很大的一个值，无限次重试的意思）：这个是**要求一旦写入失败，就无限重试**，卡在这里了。
+- Set the `replication.factor` parameter for the topic: This value must be greater than 1, requiring each partition to have at least 2 replicas.
+- Set the `min.insync.replicas` parameter on the Kafka server side: This value must be greater than 1, requiring a leader to perceive that at least one follower is still in contact and has not fallen behind, ensuring that if the leader dies, a follower is available.
+- Set `acks=all` on the producer side: This requires every piece of data to be **written to all replicas before it is considered a successful write**.
+- Set `retries=MAX` on the producer side (a very, very large value, meaning infinite retries): This **requires that once a write fails, it retries indefinitely** and blocks there.
 
-我们生产环境就是按照上述要求配置的，这样配置之后，至少在 Kafka broker 端就可以保证在 leader 所在 broker 发生故障，进行 leader 切换时，数据不会丢失。
+Our production environment is configured according to the above requirements. With this configuration, at least on the Kafka broker side, data loss is prevented when the broker hosting the leader fails and a leader switch occurs.
 
-#### 生产者会不会弄丢数据？
+#### Will the Producer Lose Data?
 
-如果按照上述的思路设置了 `acks=all` ，一定不会丢，要求是，你的 leader 接收到消息，所有的 follower 都同步到了消息之后，才认为本次写成功了。如果没满足这个条件，生产者会自动不断的重试，重试无限次。
+If `acks=all` is set according to the strategy above, data will definitely not be lost. The requirement is that a write is only considered successful after the leader receives the message and all followers have synchronized it. If this condition is not met, the producer will automatically and continuously retry an infinite number of times.
 
 ### RocketMQ
 
-#### 消息丢失的场景
+#### Scenarios for Message Loss
 
-1. 生产者发送消息到 MQ 有可能丢失消息
-2. MQ 收到消息后写入硬盘可能丢失消息
-3. 消息写入硬盘后，硬盘坏了丢失消息
-4. 消费者消费 MQ 也可能丢失消息
-5. 整个 MQ 节点挂了丢失消息
+1. The producer may lose messages when sending them to the MQ.
+2. The MQ may lose messages when writing them to the hard drive after receiving them.
+3. The hard drive may fail and lose messages after they have been written to disk.
+4. The consumer may lose messages when consuming from the MQ.
+5. The entire MQ node may crash and lose messages.
 
-#### 生产者发送消息时如何保证不丢失？
+#### How to Ensure No Loss When the Producer Sends Messages?
 
-解决发送时消息丢失的问题可以采用 RocketMQ 自带的**事务消息**机制
+To solve the problem of message loss during sending, you can use RocketMQ's built-in **transactional messaging** mechanism.
 
-事务消息原理：首先生产者会发送一个**half 消息**(对原始消息的封装)，该消息对消费者不可见，MQ 通过 ACK 机制返回消息接受状态， 生产者执行本地事务并且返回给 MQ 一个状态(Commit、RollBack 等)，如果是 Commit 的话 MQ 就会把消息给到下游， RollBack 的话就会丢弃该消息，状态如果为 UnKnow 的话会过一段时间回查本地事务状态，默认回查 15 次，一直是 UnKnow 状态的话就会丢弃此消息。
+Principle of transactional messaging: First, the producer sends a **half message** (an encapsulation of the original message), which is invisible to consumers. The MQ returns the message reception status via the ACK mechanism. The producer executes the local transaction and returns a status to the MQ (such as `Commit`, `RollBack`, etc.). If it is `Commit`, the MQ pushes the message downstream; if it is `RollBack`, the message is discarded. If the status is `UnKnow`, the MQ will query the local transaction status after a period of time (by default, it queries up to 15 times). If it remains `UnKnow`, the message is discarded.
 
-为什么先发一个 half 消息，作用就是先判断下 MQ 有没有问题，服务正不正常。
+Why send a half message first? The purpose is to check whether the MQ is functioning properly and if the service is healthy.
 
-#### MQ 收到消息后写入硬盘如何保证不丢失？
+#### How to Ensure No Loss When MQ Writes Messages to Disk Upon Receipt?
 
-数据存盘绕过缓存，改为同步刷盘，这一步需要修改 Broker 的配置文件，将 flushDiskType 改为 SYNC_FLUSH 同步刷盘策略，默认的是 ASYNC_FLUSH 异步刷盘，一旦同步刷盘返回成功，那么就一定保证消息已经持久化到磁盘中了。
+To bypass caching during data persistence and switch to synchronous disk flushing (sync flush), you need to modify the Broker configuration file and change `flushDiskType` to the `SYNC_FLUSH` strategy (the default is `ASYNC_FLUSH` asynchronous flush). Once a synchronous flush returns success, it is guaranteed that the message has been persisted to disk.
 
-#### 消息写入硬盘后，硬盘坏了如何保证不丢失？
+#### How to Ensure No Loss If the Hard Drive Fails After Messages Are Written to Disk?
 
-为了保证磁盘损坏导致丢失数据，RocketMQ 采用主从机构，集群部署，Leader 中的数据在多个 Follower 中都存有备份，防止单点故障导致数据丢失。
+To prevent data loss caused by disk damage, RocketMQ adopts a master-slave architecture with clustered deployment. Data in the Leader has backups stored across multiple Followers, preventing a single point of failure from causing data loss.
 
-Master 节点挂了怎么办？Master 节点挂了之后 DLedger 登场
+What if the Master node goes down? When the Master node goes down, DLedger comes into play:
+- Takes over the MQ's `commitLog`.
+- Elects a slave node.
+- Handles file replication (`uncommitted` state; once a majority of slave nodes receive it, it changes to `committed`).
 
--   接管 MQ 的 commitLog
--   选举从节点
--   文件复制 uncommited 状态 多半从节点收到之后改为 commited
+#### How to Ensure No Loss When Consumers Consume from MQ?
 
-#### 消费者消费 MQ 如何保证不丢失？
+1. If consumption fails due to network issues, a retry mechanism can be triggered (by default, each message is retried 16 times).
+2. If multi-threaded asynchronous consumption fails, the MQ might consider it successfully consumed while the business logic has actually not persisted the message. The solution is to follow the official MQ recommendation: execute the local transaction first before returning the success status.
 
-1. 如果是网络问题导致的消费失败可以进行重试机制，默认每条消息重试 16 次
-2. 多线程异步消费失败，MQ 认为已经消费成功但是实际上对于业务逻辑来说消息是没有落地的，解决方案就是按照 mq 官方推荐的先执行本地事务再返回成功状态。
+#### How to Ensure No Loss If the Entire MQ Node Crashes?
 
-#### 整个 MQ 节点挂了如何保证不丢失？
-
-这种极端情况可以消息发送失败之后先存入本地，例如放到缓存中，另外启动一个线程扫描缓存的消息去重试发送。
+In such extreme cases, messages can be temporarily stored locally upon sending failure—for instance, placed into a cache—and a separate thread can be started to scan the cached messages and retry sending them.

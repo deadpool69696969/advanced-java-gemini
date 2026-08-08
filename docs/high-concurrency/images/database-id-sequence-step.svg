@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 20px; }
+    .subtitle { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 14px; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .box-purple { fill: #1e293b; stroke: #8b5cf6; stroke-width: 2; rx: 8; }
+    .box-amber { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+    .box-red { fill: #1e293b; stroke: #ef4444; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #64748b; stroke-width: 2; marker-end: url(#arrowhead); }
+    .arrow-red { stroke: #ef4444; stroke-width: 2; marker-end: url(#arrowhead-red); }
+    .arrow-green { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  
+  <text x="400" y="35" class="title" text-anchor="middle">64-bit Snowflake Distributed Unique ID Structure</text>
+
+  <rect x="50" y="70" width="50" height="60" class="box-red" />
+  <text x="75" y="100" class="label">1b</text>
+  <text x="75" y="118" class="sublabel">Unused</text>
+
+  <rect x="110" y="70" width="380" height="60" class="box-purple" />
+  <text x="300" y="100" class="label">41-bit Timestamp</text>
+  <text x="300" y="118" class="sublabel">(Milliseconds ~ 69 Years)</text>
+
+  <rect x="500" y="70" width="130" height="60" class="box-amber" />
+  <text x="565" y="100" class="label">10-bit Node ID</text>
+  <text x="565" y="118" class="sublabel">(Datacenter + Worker)</text>
+
+  <rect x="640" y="70" width="110" height="60" class="box-green" />
+  <text x="695" y="100" class="label">12-bit Seq</text>
+  <text x="695" y="118" class="sublabel">(4096 / ms)</text>
+
+</svg>
