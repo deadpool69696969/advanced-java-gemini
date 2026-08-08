@@ -1,125 +1,125 @@
-# 微服务治理策略
+# Microservice Governance Strategy
 
-## 服务的注册和发现
+## Service Registration and Discovery
 
-解决问题：集中管理服务
+Problem: Centralized management of services
 
-解决方法：
+Solution:
 
--   Eureka
--   Zookeeper
+- Eureka
+- Zookeeper
 
-## 负载均衡
+## Load Balancing
 
-解决问题：降低服务器硬件压力
+Problem: Reduce server hardware pressure
 
-解决方法：
+Solution:
 
--   Nginx
--   Ribbon
+- Nginx
+- Ribbon
 
-## 通讯
+## Communication
 
-解决问题：各个服务之间的沟通桥梁
+Problem: The communication bridge between services
 
-解决方法：
+Solution:
 
--   REST（同步）
--   RPC（同步）
--   MQ（异步）
+- REST (synchronous)
+- RPC (synchronous)
+- MQ (asynchronous)
 
-## 配置管理
+## Configuration Management
 
-解决问题：随着服务的增加配置也在增加，如何管理各个服务的配置。
+Problem: As the number of services grows, configuration also increases. How should the configuration of each service be managed?
 
-解决方法：
+Solution:
 
--   Nacos
--   Spring Cloud Config
--   Apollo
+- Nacos
+- Spring Cloud Config
+- Apollo
 
-## 容错和服务降级
+## Fault Tolerance and Service Degradation
 
-解决问题：在微服务当中，一个请求经常会涉及到调用几个服务，如果其中某个服务不可以，没有做服务容错的话，极有可能会造成一连串的服务不可用，这就是雪崩效应。
+Problem: In a microservice architecture, a single request often involves calls to multiple services. If one service becomes unavailable and no fault-tolerance mechanism is implemented, it can easily trigger a chain reaction of service outages, which is known as a cascading failure or avalanche effect.
 
-解决方法：
+Solution:
 
--   Hystrix
+- Hystrix
 
-## 服务依赖关系
+## Service Dependency Relationships
 
-解决问题：多个服务之间来回依赖，启动关系的不明确。
+Problem: Multiple services depend on each other in a circular manner, and startup relationships are unclear.
 
-解决方法：应用分层。
+Solution: Layered application design.
 
-## 服务文档
+## Service Documentation
 
-解决问题：降低沟通成本
+Problem: Reduce communication costs
 
-解决方法：
+Solution:
 
--   Swagger
--   Java doc
+- Swagger
+- JavaDoc
 
-## 服务安全问题
+## Service Security Issues
 
-解决问题：敏感数据的安全性
+Problem: Security of sensitive data
 
-解决方法：
+Solution:
 
--   Oauth
--   Shiro
--   Spring Security
+- OAuth
+- Shiro
+- Spring Security
 
-## 流量控制
+## Traffic Control
 
-解决问题：避免一个服务上的流量过大拖垮整个服务体系
+Problem: Avoid excessive traffic on one service overwhelming the entire service ecosystem
 
-解决方法：
+Solution:
 
--   Hystrix
+- Hystrix
 
-## 自动化测试
+## Automated Testing
 
-解决问题：提前预知异常，确定服务是否可用
+Problem: Detect anomalies in advance and determine whether the service is usable
 
-解决方法：
+Solution:
 
--   junit
+- JUnit
 
-## 服务上线，下线的流程
+## Service Onboarding and Offboarding Process
 
-解决问题：避免服务随意的上线下线
+Problem: Prevent services from being brought online or taken offline arbitrarily
 
-解决方法：新服务上线需要经过管理人员审核，服务下线需要告知各个调用方进行修改，直到没有调用该服务才可以进行下线。
+Solution: A new service must be reviewed and approved by management before going online. When taking a service offline, all callers must be notified to modify their usage until no one is calling it before it can be removed.
 
-## 兼容性
+## Compatibility
 
-解决问题：服务开发持续进行如何做到兼容。
+Problem: How to maintain compatibility while service development continues.
 
-解决方法：通过版本号的形式进行管理，修改完成进行回归测试。
+Solution: Manage through version numbers and perform regression testing after changes are completed.
 
-## 服务编排
+## Service Orchestration
 
-解决问题：解决服务依赖问题的一种方式
+Problem: One way to solve service dependency issues
 
-解决方法：
+Solution:
 
--   Docker
--   K8s
+- Docker
+- Kubernetes
 
-## 资源调度
+## Resource Scheduling
 
-解决问题：每个服务的资源占用量不同，如何分配
+Problem: Different services consume different resources, how should they be allocated?
 
-解决方法：
+Solution:
 
--   JVM 隔离
--   Classload 隔离
--   硬件隔离
+- JVM isolation
+- ClassLoader isolation
+- Hardware isolation
 
-## 容量规划
+## Capacity Planning
 
-解决问题：随着时间增长，调用逐步增加，什么时候追加机器。
+Problem: As time grows and calls increase, when should additional machines be added?
 
-解决方法：统计每日调用量和响应时间，根据机器情况设置阈值，超过阈值就可以追加机器。
+Solution: Track daily call volume and response time, set thresholds based on machine capacity, and add machines when the threshold is exceeded.
