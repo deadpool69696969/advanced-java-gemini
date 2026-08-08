@@ -4,7 +4,7 @@ A distributed business system breaks down a traditional single-instance monolith
 
 For example, a monolithic OA platform containing Authorization, Employee Management, Leave Approval, and Financial Settlement modules can be refactored into four independent microservices across four separate nodes, coordinating to fulfill end-to-end user requests.
 
-![simple-distributed-system-oa](./images/simple-distributed-system-oa.png)
+![simple-distributed-system-oa](./images/simple-distributed-system-oa.svg)
 
 ---
 

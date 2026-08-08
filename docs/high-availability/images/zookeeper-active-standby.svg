@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .box-amber { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+    .arrow-amber { stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4,4; marker-end: url(#arrowhead-amber); }
+  </style>
+  <defs>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+    <marker id="arrowhead-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">ZooKeeper Active / Standby Master High-Availability Architecture</text>
+
+  <rect x="120" y="80" width="220" height="90" class="box-green" />
+  <text x="230" y="115" class="label">System A (Active Master)</text>
+  <text x="230" y="138" class="sublabel">Holds Ephemeral Node /master</text>
+
+  <rect x="460" y="80" width="220" height="90" class="box-amber" />
+  <text x="570" y="115" class="label">System A (Standby Backup)</text>
+  <text x="570" y="138" class="sublabel">Listens to Node Watch Event</text>
+
+  <rect x="220" y="250" width="360" height="90" class="box" />
+  <text x="400" y="288" class="label">ZooKeeper Registry</text>
+  <text x="400" y="310" class="sublabel">Ephemeral Node: /master</text>
+
+  <line x1="230" y1="170" x2="320" y2="250" class="arrow" />
+  <line x1="570" y1="170" x2="480" y2="250" class="arrow-amber" />
+</svg>

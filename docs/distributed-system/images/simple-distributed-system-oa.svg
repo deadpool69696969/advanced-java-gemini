@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+  </style>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">Evolution: Monolith to Distributed OA System</text>
+
+  <rect x="50" y="80" width="300" height="270" class="box" />
+  <text x="200" y="115" class="title" font-size="16">Monolithic OA Application</text>
+  <text x="200" y="160" class="sublabel">• Single Codebase / Single Machine</text>
+  <text x="200" y="190" class="sublabel">• Employee Management Module</text>
+  <text x="200" y="220" class="sublabel">• Leave Approval Module</text>
+  <text x="200" y="250" class="sublabel">• Permissions Module</text>
+  <text x="200" y="280" class="sublabel">• Finance &amp; Payroll Module</text>
+
+  <rect x="450" y="80" width="300" height="270" class="box-green" />
+  <text x="600" y="115" class="title" font-size="16" fill="#10b981">Distributed Microservice OA</text>
+  <text x="600" y="160" class="sublabel">• Employee Service (Port 8081)</text>
+  <text x="600" y="190" class="sublabel">• Leave Service (Port 8082)</text>
+  <text x="600" y="220" class="sublabel">• Auth Service (Port 8083)</text>
+  <text x="600" y="250" class="sublabel">• Finance Service (Port 8084)</text>
+  <text x="600" y="290" class="sublabel">Communicating via RPC / REST APIs</text>
+</svg>

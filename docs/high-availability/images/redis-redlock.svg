@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+  </style>
+  <defs>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">Redis Redlock Distributed Locking Algorithm</text>
+
+  <rect x="310" y="70" width="180" height="70" class="box-green" />
+  <text x="400" y="102" class="label">Client (System A)</text>
+  <text x="400" y="122" class="sublabel">Requires Majority (&gt;=3/5)</text>
+
+  <rect x="40" y="250" width="120" height="80" class="box" />
+  <text x="100" y="285" class="label">Redis Node 1</text>
+  <text x="100" y="305" class="sublabel">OK ✓</text>
+
+  <rect x="190" y="250" width="120" height="80" class="box" />
+  <text x="250" y="285" class="label">Redis Node 2</text>
+  <text x="250" y="305" class="sublabel">OK ✓</text>
+
+  <rect x="340" y="250" width="120" height="80" class="box" />
+  <text x="400" y="285" class="label">Redis Node 3</text>
+  <text x="400" y="305" class="sublabel">OK ✓</text>
+
+  <rect x="490" y="250" width="120" height="80" class="box" />
+  <text x="550" y="285" class="label">Redis Node 4</text>
+
+  <rect x="640" y="250" width="120" height="80" class="box" />
+  <text x="700" y="285" class="label">Redis Node 5</text>
+
+  <line x1="350" y1="140" x2="100" y2="250" class="arrow" />
+  <line x1="380" y1="140" x2="250" y2="250" class="arrow" />
+  <line x1="400" y1="140" x2="400" y2="250" class="arrow" />
+  <line x1="420" y1="140" x2="550" y2="250" class="arrow" />
+  <line x1="450" y1="140" x2="700" y2="250" class="arrow" />
+</svg>

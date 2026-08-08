@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #3b82f6; stroke-width: 2; marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">ZooKeeper Sequential Lock Queue Workflow</text>
+
+  <rect x="50" y="100" width="200" height="220" class="box-green" />
+  <text x="150" y="135" class="label">1. Client A</text>
+  <text x="150" y="170" class="sublabel">• Acquire ZK Lock</text>
+  <text x="150" y="200" class="sublabel">• Node: lock-000001</text>
+  <text x="150" y="230" class="sublabel">• Execute Operation</text>
+  <text x="150" y="260" class="sublabel">• Release Lock</text>
+
+  <rect x="300" y="100" width="200" height="220" class="box" />
+  <text x="400" y="135" class="label">2. Client B</text>
+  <text x="400" y="170" class="sublabel">• Node: lock-000002</text>
+  <text x="400" y="200" class="sublabel">• Watch lock-000001</text>
+  <text x="400" y="230" class="sublabel">• Notification Trigger</text>
+  <text x="400" y="260" class="sublabel">• Acquire Lock on Release</text>
+
+  <rect x="550" y="100" width="200" height="220" class="box" />
+  <text x="650" y="135" class="label">3. Client C</text>
+  <text x="650" y="170" class="sublabel">• Node: lock-000003</text>
+  <text x="650" y="200" class="sublabel">• Watch lock-000002</text>
+  <text x="650" y="230" class="sublabel">• Waiting in Queue</text>
+
+  <line x1="250" y1="210" x2="300" y2="210" class="arrow" />
+  <line x1="500" y1="210" x2="550" y2="210" class="arrow" />
+</svg>

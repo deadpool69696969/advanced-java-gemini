@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #3b82f6; stroke-width: 2; marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">XA Two-Phase Commit (2PC) Distributed Transaction</text>
+
+  <rect x="250" y="70" width="300" height="80" class="box-green" />
+  <text x="400" y="105" class="label">Transaction Manager (TM)</text>
+  <text x="400" y="128" class="sublabel">Phase 1: Prepare | Phase 2: Commit / Rollback</text>
+
+  <rect x="80" y="250" width="180" height="80" class="box" />
+  <text x="170" y="285" class="label">Database RM 1</text>
+  <text x="170" y="305" class="sublabel">Resource Manager</text>
+
+  <rect x="310" y="250" width="180" height="80" class="box" />
+  <text x="400" y="285" class="label">Database RM 2</text>
+  <text x="400" y="305" class="sublabel">Resource Manager</text>
+
+  <rect x="540" y="250" width="180" height="80" class="box" />
+  <text x="630" y="285" class="label">Database RM 3</text>
+  <text x="630" y="305" class="sublabel">Resource Manager</text>
+
+  <line x1="320" y1="150" x2="170" y2="250" class="arrow" />
+  <line x1="400" y1="150" x2="400" y2="250" class="arrow" />
+  <line x1="480" y1="150" x2="630" y2="250" class="arrow" />
+</svg>

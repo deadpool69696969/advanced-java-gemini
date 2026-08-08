@@ -17,13 +17,13 @@ ZooKeeper is a centralized coordination service providing hierarchical tree-stru
 - System A sets a ZooKeeper `Watcher` on a designated node `/tasks/task-1001`.
 - When System B finishes processing, it updates `/tasks/task-1001`. ZooKeeper pushes a watch notification directly to System A.
 
-![zookeeper-distributed-coordination](./images/zookeeper-distributed-coordination.png)
+![zookeeper-distributed-coordination](./images/zookeeper-distributed-coordination.svg)
 
 ### 2. Distributed Locks
 - Use Ephemeral Sequential Nodes to implement fair, deadlock-free distributed locks.
 - If multiple cluster nodes attempt to execute a critical section simultaneously, the node with the smallest sequence znode holds the lock, while other nodes watch the preceding node.
 
-![zookeeper-distributed-lock-demo](./images/zookeeper-distributed-lock-demo.png)
+![zookeeper-distributed-lock-demo](./images/zookeeper-distributed-lock-demo.svg)
 
 ### 3. Service Discovery & Metadata / Configuration Management
 - **Service Registry**: Dubbo, Kafka, and Canal use ZooKeeper to maintain cluster topology, active broker metadata, and consumer offsets.
@@ -35,5 +35,5 @@ ZooKeeper is a centralized coordination service providing hierarchical tree-stru
 - Distributed master-slave systems (e.g., Hadoop HDFS NameNode HA, HBase HMaster) maintain active/standby state via ephemeral nodes.
 - If the Active NameNode crashes, its ephemeral session drops. ZooKeeper triggers an election to promote the Standby NameNode to Active immediately.
 
-![zookeeper-active-standby](./images/zookeeper-active-standby.png)
+![zookeeper-active-standby](./images/zookeeper-active-standby.svg)
 

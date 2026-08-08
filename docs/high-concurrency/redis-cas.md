@@ -1,21 +1,21 @@
-# Redis 的并发竞争问题
+# Redis Concurrency Competition Issues
 
-## 面试题
+## Interview Question
 
-Redis 的并发竞争问题是什么？如何解决这个问题？了解 Redis 事务的 CAS 方案吗？
+What is the concurrency competition issue in Redis? How do you solve it? Are you familiar with the CAS (Compare-And-Swap) approach in Redis transactions?
 
-## 面试官心理分析
+## Interviewer's Mindset
 
-这个也是线上非常常见的一个问题，就是**多客户端同时并发写**一个 key，可能本来应该先到的数据后到了，导致数据版本错了；或者是多客户端同时获取一个 key，修改值之后再写回去，只要顺序错了，数据就错了。
+This is a very common issue in production environments. It occurs when **multiple clients concurrently write** to the same key. For instance, data that should have arrived first might arrive later, resulting in incorrect data versioning. Alternatively, multiple clients might retrieve a key simultaneously, modify its value, and write it back; if the execution order is incorrect, the data becomes corrupted.
 
-而且 Redis 自己就有天然解决这个问题的 CAS 类的乐观锁方案。
+Furthermore, Redis natively provides a CAS-like optimistic locking mechanism to address this issue.
 
-## 面试题剖析
+## Detailed Analysis
 
-某个时刻，多个系统实例都去更新某个 key。可以基于 zookeeper 实现分布式锁。每个系统通过 zookeeper 获取分布式锁，确保同一时间，只能有一个系统实例在操作某个 key，别人都不允许读和写。
+At any given moment, multiple system instances might attempt to update the same key. This can be resolved by implementing a distributed lock using ZooKeeper. Each system instance must acquire the distributed lock via ZooKeeper, ensuring that only one instance can operate on the key at any given time, while others are blocked from reading or writing.
 
-![zookeeper-distributed-lock](./images/zookeeper-distributed-lock.png)
+![zookeeper-distributed-lock](./images/zookeeper-distributed-lock.svg)
 
-你要写入缓存的数据，都是从 mysql 里查出来的，都得写入 mysql 中，写入 mysql 中的时候必须保存一个时间戳，从 mysql 查出来的时候，时间戳也查出来。
+The data you want to write to the cache is typically queried from MySQL and must also be persisted in MySQL. When writing to MySQL, a timestamp must be saved. When querying from MySQL, this timestamp should be retrieved along with the data.
 
-每次要**写之前，先判断**一下当前这个 value 的时间戳是否比缓存里的 value 的时间戳要新。如果是的话，那么可以写，否则，就不能用旧的数据覆盖新的数据。
+Every time **before writing, check** whether the timestamp of the current value is newer than the timestamp of the value already in the cache. If it is, the write can proceed; otherwise, you must prevent the older data from overwriting the newer data.

@@ -15,7 +15,7 @@ In complex distributed microservice systems, thousands of microservices invoke o
 ### Calling Dependency Graph & Lineage Mapping
 Distributed tracing systems (e.g. Apache SkyWalking, Zipkin) automatically capture inter-service RPC invocations, constructing dynamic topology maps to clarify dependencies and prevent circular references.
 
-![dubbo-service-invoke-road](./images/dubbo-service-invoke-road.png)
+![dubbo-service-invoke-road](./images/dubbo-service-invoke-road.svg)
 
 ### Metrics Collection & Latency Profiling
 - **Per-Interface SLA**: Tracks throughput, error rates, and latency percentiles (TP50, TP90, TP99) per method.

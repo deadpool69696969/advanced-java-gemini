@@ -8,7 +8,7 @@ Which network protocols and serialization formats does Dubbo support? How does H
 
 **Serialization** converts in-memory objects into a stream of bytes for transmission across a network, while **Deserialization** reconstructs those bytes back into in-memory objects.
 
-![serialize-deserialize](./images/serialize-deserialize.png)
+![serialize-deserialize](./images/serialize-deserialize.svg)
 
 ---
 

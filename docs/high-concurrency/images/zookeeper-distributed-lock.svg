@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <style>
+    .bg { fill: #0f172a; }
+    .title { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; fill: #f8fafc; font-size: 18px; text-anchor: middle; }
+    .box { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; rx: 8; }
+    .box-green { fill: #1e293b; stroke: #10b981; stroke-width: 2; rx: 8; }
+    .box-amber { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 8; }
+    .label { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; fill: #f1f5f9; font-size: 14px; text-anchor: middle; }
+    .sublabel { font-family: system-ui, -apple-system, sans-serif; fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+    .arrow { stroke: #10b981; stroke-width: 2; marker-end: url(#arrowhead-green); }
+    .arrow-amber { stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4,4; marker-end: url(#arrowhead-amber); }
+  </style>
+  <defs>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+    </marker>
+    <marker id="arrowhead-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" class="bg" />
+  <text x="400" y="35" class="title">ZooKeeper Distributed Lock Mechanism</text>
+
+  <rect x="80" y="80" width="180" height="80" class="box-green" />
+  <text x="170" y="115" class="label">System A</text>
+  <text x="170" y="135" class="sublabel">Lock Acquired (Owner)</text>
+
+  <rect x="310" y="80" width="180" height="80" class="box-amber" />
+  <text x="400" y="115" class="label">System B</text>
+  <text x="400" y="135" class="sublabel">Waiting (Watcher)</text>
+
+  <rect x="540" y="80" width="180" height="80" class="box-amber" />
+  <text x="630" y="115" class="label">System C</text>
+  <text x="630" y="135" class="sublabel">Waiting (Watcher)</text>
+
+  <rect x="200" y="250" width="400" height="100" class="box" />
+  <text x="400" y="290" class="label">ZooKeeper Node (/distributed_lock)</text>
+  <text x="400" y="315" class="sublabel">Ephemeral Sequential Nodes: lock-0001, lock-0002...</text>
+
+  <line x1="170" y1="160" x2="280" y2="250" class="arrow" />
+  <line x1="400" y1="160" x2="400" y2="250" class="arrow-amber" />
+  <line x1="630" y1="160" x2="520" y2="250" class="arrow-amber" />
+</svg>
