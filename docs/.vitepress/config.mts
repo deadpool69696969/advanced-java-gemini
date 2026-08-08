@@ -2,6 +2,8 @@ import { defineConfig } from "vitepress";
 
 export default defineConfig({
   title: "advanced-java",
+  description: "Advanced Java Architecture & Interview Guide",
+  lang: "en-US",
   ignoreDeadLinks: true,
   themeConfig: {
     search: {
@@ -13,197 +15,197 @@ export default defineConfig({
     },
     logo: '/icon.png',
     docFooter: {
-      prev: '上一篇',
-      next: '下一篇'
+      prev: 'Previous',
+      next: 'Next'
     },
     editLink: {
       pattern: 'https://github.com/doocs/advanced-java/edit/main/docs/:path',
-      text: '在 GitHub 编辑'
+      text: 'Edit on GitHub'
     },
     nav: [
-      { text: "首页", link: "/" },
-      { text: "高并发架构", link: "/high-concurrency/mq-interview.md" },
+      { text: "Home", link: "/" },
+      { text: "High Concurrency Architecture", link: "/high-concurrency/mq-interview.md" },
       {
-        text: "分布式系统",
+        text: "Distributed Systems",
         link: "/distributed-system/distributed-system-interview.md",
       },
       {
-        text: "高可用架构",
+        text: "High Availability Architecture",
         link: "/high-availability/hystrix-introduction.md",
       },
       {
-        text: "微服务架构",
+        text: "Microservices Architecture",
         link: "/micro-services/microservices-introduction.md",
       },
-      { text: "海量数据处理", link: "/big-data/find-common-urls.md" },
+      { text: "Massive Data Processing", link: "/big-data/find-common-urls.md" },
     ],
 
     sidebar: [
       {
-        text: "高并发架构",
+        text: "High Concurrency Architecture",
         collapsed: true,
         items: [
           {
-            text: "消息队列",
+            text: "Message Queue",
             link: "/high-concurrency/mq-interview.md",
             collapsed: true,
             items: [
               {
-                text: "为什么使用消息队列？",
+                text: "Why use message queues?",
                 link: "/high-concurrency/why-mq.md",
               },
               {
-                text: "如何保证消息队列的高可用？",
+                text: "How to ensure high availability of message queues?",
                 link: "/high-concurrency/how-to-ensure-high-availability-of-message-queues.md",
               },
               {
-                text: "如何保证消息不被重复消费？",
+                text: "How to prevent duplicate message consumption?",
                 link: "/high-concurrency/how-to-ensure-that-messages-are-not-repeatedly-consumed.md",
               },
               {
-                text: "如何保证消息的可靠性传输？",
+                text: "How to ensure reliable message transmission?",
                 link: "/high-concurrency/how-to-ensure-the-reliable-transmission-of-messages.md",
               },
               {
-                text: "如何保证消息的顺序性？",
+                text: "How to ensure message ordering?",
                 link: "/high-concurrency/how-to-ensure-the-order-of-messages.md",
               },
               {
-                text: "如何解决消息队列的延时及过期问题？",
+                text: "How to handle message delays and expiration?",
                 link: "/high-concurrency/mq-time-delay-and-expired-failure.md",
               },
               {
-                text: "如何设计一个消息队列？",
+                text: "How to design a message queue?",
                 link: "/high-concurrency/mq-design.md",
               },
             ],
           },
           {
-            text: "搜索引擎",
+            text: "Search Engine",
             collapsed: true,
             link: "/high-concurrency/es-introduction.md",
             items: [
               {
-                text: "ES 的分布式架构原理",
+                text: "Elasticsearch Distributed Architecture Principles",
                 link: "/high-concurrency/es-architecture.md",
               },
               {
-                text: "ES 写入数据原理",
+                text: "Elasticsearch Data Writing Principles",
                 link: "/high-concurrency/es-write-query-search.md",
               },
               {
-                text: "ES 查询性能优化",
+                text: "Elasticsearch Query Performance Optimization",
                 link: "/high-concurrency/es-optimizing-query-performance.md",
               },
               {
-                text: "ES 生产集群架构",
+                text: "Elasticsearch Production Cluster Architecture",
                 link: "/high-concurrency/es-production-cluster.md",
               },
             ],
           },
           {
-            text: "缓存",
+            text: "Cache",
             collapsed: true,
             items: [
               {
-                text: "缓存的使用方式",
+                text: "Caching Usage Strategies",
                 link: "/high-concurrency/why-cache.md",
               },
               {
-                text: "Redis 和 Memcached 区别",
+                text: "Redis vs Memcached Differences",
                 link: "/high-concurrency/redis-single-thread-model.md",
               },
               {
-                text: "Redis 数据类型和场景",
+                text: "Redis Data Types and Scenarios",
                 link: "/high-concurrency/redis-data-types.md",
               },
               {
-                text: "Redis 过期策略",
+                text: "Redis Expiration Policies",
                 link: "/high-concurrency/redis-expiration-policies-and-lru.md",
               },
               {
-                text: "Redis 高并发与高可用",
+                text: "Redis High Concurrency and High Availability",
                 link: "/high-concurrency/how-to-ensure-high-concurrency-and-high-availability-of-redis.md",
               },
               {
-                text: "Redis 主从架构",
+                text: "Redis Master-Slave Architecture",
                 link: "/high-concurrency/redis-master-slave.md",
               },
               {
-                text: "Redis 持久化机制",
+                text: "Redis Persistence Mechanisms",
                 link: "/high-concurrency/redis-persistence.md",
               },
               {
-                text: "哨兵集群实现高可用",
+                text: "Sentinel Clusters for High Availability",
                 link: "/high-concurrency/redis-sentinel.md",
               },
               {
-                text: "Redis 集群模式原理",
+                text: "Redis Cluster Mode Principles",
                 link: "/high-concurrency/redis-cluster.md",
               },
               {
-                text: "缓存雪崩穿透击穿",
+                text: "Cache Avalanche, Penetration, and Breakdown",
                 link: "/high-concurrency/redis-caching-avalanche-and-caching-penetration.md",
               },
               {
-                text: "缓存与数据库一致性",
+                text: "Cache and Database Consistency",
                 link: "/high-concurrency/redis-consistence.md",
               },
               {
-                text: "Redis 并发竞争问题",
+                text: "Redis Concurrency Competition Issues",
                 link: "/high-concurrency/redis-cas.md",
               },
               {
-                text: "Redis 生产部署方案",
+                text: "Redis Production Deployment Strategies",
                 link: "/high-concurrency/redis-production-environment.md",
               },
             ],
           },
           {
-            text: "分库分表",
+            text: "Database Sharding and Partitioning",
             collapsed: true,
             items: [
               {
-                text: "为什么要分库分表？",
+                text: "Why shard and partition databases?",
                 link: "/high-concurrency/database-shard.md",
               },
               {
-                text: "分库分表如何平滑过渡？",
+                text: "How to transition database sharding smoothly?",
                 link: "/high-concurrency/database-shard-method.md",
               },
               {
-                text: "动态扩缩容方案",
+                text: "Dynamic Expansion and Contraction Strategies",
                 link: "/high-concurrency/database-shard-dynamic-expand.md",
               },
               {
-                text: "主键 ID 如何处理？",
+                text: "How to handle Primary Key IDs?",
                 link: "/high-concurrency/database-shard-global-id-generate.md",
               },
             ],
           },
           {
-            text: "读写分离",
+            text: "Read-Write Separation",
             items: [
               {
-                text: "如何实现读写分离？",
+                text: "How to implement read-write separation?",
                 link: "/high-concurrency/mysql-read-write-separation.md",
               },
             ],
           },
           {
-            text: "高并发系统",
+            text: "High Concurrency Systems",
             items: [
               {
-                text: "如何设计一个高并发系统？",
+                text: "How to design a high-concurrency system?",
                 link: "/high-concurrency/high-concurrency-design.md",
               },
             ],
           },
           {
-            text: "限流",
+            text: "Rate Limiting",
             items: [
               {
-                text: "限流实现方式",
+                text: "Rate Limiting Implementation Strategies",
                 link: "/high-concurrency/how-to-limit-current.md",
               },
             ],
@@ -211,92 +213,92 @@ export default defineConfig({
         ],
       },
       {
-        text: "分布式系统",
+        text: "Distributed Systems",
         collapsed: true,
         items: [
           {
-            text: "面试连环炮",
+            text: "Interview Series Questions",
             link: "/distributed-system/distributed-system-interview.md",
           },
           {
-            text: "系统拆分",
+            text: "System Decomposition",
             items: [
               {
-                text: "为什么要拆分系统？",
+                text: "Why decompose a system?",
                 link: "/distributed-system/why-dubbo.md",
               },
             ],
           },
           {
-            text: "分布式服务框架",
+            text: "Distributed Service Frameworks",
             collapsed: true,
             items: [
               {
-                text: "Dubbo 工作原理",
+                text: "Dubbo Working Principles",
                 link: "/distributed-system/dubbo-operating-principle.md",
               },
               {
-                text: "Dubbo 序列化协议",
+                text: "Dubbo Serialization Protocols",
                 link: "/distributed-system/dubbo-serialization-protocol.md",
               },
               {
-                text: "Dubbo 负载与容错策略",
+                text: "Dubbo Load Balancing and Fault Tolerance",
                 link: "/distributed-system/dubbo-load-balancing.md",
               },
               {
-                text: "Dubbo 的 SPI 思想",
+                text: "Dubbo SPI Design Philosophy",
                 link: "/distributed-system/dubbo-spi.md",
               },
               {
-                text: "服务治理方案",
+                text: "Service Governance Strategies",
                 link: "/distributed-system/dubbo-service-management.md",
               },
               {
-                text: "接口幂等性设计",
+                text: "API Idempotency Design",
                 link: "/distributed-system/distributed-system-idempotency.md",
               },
               {
-                text: "接口顺序性设计",
+                text: "API Ordering Design",
                 link: "/distributed-system/distributed-system-request-sequence.md",
               },
               {
-                text: "设计 Dubbo 类似的 RPC 框架",
+                text: "Designing a Dubbo-like RPC Framework",
                 link: "/distributed-system/dubbo-rpc-design.md",
               },
               {
-                text: "CAP 定理中的 P 是什么？",
+                text: "What is P in CAP Theorem?",
                 link: "/distributed-system/distributed-system-cap.md",
               },
             ],
           },
           {
-            text: "分布式锁",
+            text: "Distributed Locks",
             collapsed: true,
             items: [
               {
-                text: "Zookeeper 应用场景",
+                text: "Zookeeper Application Scenarios",
                 link: "/distributed-system/zookeeper-application-scenarios.md",
               },
               {
-                text: "Redis vs Zookeeper 实现分布式锁",
+                text: "Redis vs Zookeeper Distributed Locks",
                 link: "/distributed-system/distributed-lock-redis-vs-zookeeper.md",
               },
             ],
           },
           {
-            text: "分布式事务",
+            text: "Distributed Transactions",
             items: [
               {
-                text: "分布式事务原理",
+                text: "Distributed Transaction Principles",
                 link: "/distributed-system/distributed-transaction.md",
               },
             ],
           },
           {
-            text: "分布式会话",
+            text: "Distributed Sessions",
             items: [
               {
-                text: "如何实现分布式 Session？",
+                text: "How to implement distributed sessions?",
                 link: "/distributed-system/distributed-session.md",
               },
             ],
@@ -304,61 +306,61 @@ export default defineConfig({
         ],
       },
       {
-        text: "高可用架构",
+        text: "High Availability Architecture",
         collapsed: true,
         items: [
           {
-            text: "Hystrix 高可用",
+            text: "Hystrix High Availability",
             collapsed: true,
             items: [
               {
-                text: "Hystrix 介绍",
+                text: "Introduction to Hystrix",
                 link: "/high-availability/hystrix-introduction.md",
               },
               {
-                text: "详情页架构设计",
+                text: "Product Detail Page Architecture Design",
                 link: "/high-availability/e-commerce-website-detail-page-architecture.md",
               },
               {
-                text: "线程池隔离",
+                text: "Thread Pool Isolation",
                 link: "/high-availability/hystrix-thread-pool-isolation.md",
               },
               {
-                text: "信号量隔离",
+                text: "Semaphore Isolation",
                 link: "/high-availability/hystrix-semphore-isolation.md",
               },
               {
-                text: "细粒度隔离策略",
+                text: "Fine-Grained Isolation Strategies",
                 link: "/high-availability/hystrix-execution-isolation.md",
               },
               {
-                text: "执行原理",
+                text: "Execution Principles",
                 link: "/high-availability/hystrix-process.md",
               },
               {
-                text: "Request Cache 缓存",
+                text: "Request Cache Caching",
                 link: "/high-availability/hystrix-request-cache.md",
               },
               {
-                text: "本地降级缓存",
+                text: "Local Fallback Cache",
                 link: "/high-availability/hystrix-fallback.md",
               },
               {
-                text: "断路器原理",
+                text: "Circuit Breaker Principles",
                 link: "/high-availability/hystrix-circuit-breaker.md",
               },
               {
-                text: "限流与线程池隔离",
+                text: "Rate Limiting and Thread Pool Isolation",
                 link: "/high-availability/hystrix-thread-pool-current-limiting.md",
               },
               {
-                text: "Timeout 保护机制",
+                text: "Timeout Protection Mechanisms",
                 link: "/high-availability/hystrix-timeout.md",
               },
             ],
           },
           {
-            text: "熔断与降级",
+            text: "Circuit Breaking and Fallback",
             items: [
               {
                 text: "Sentinel vs Hystrix",
@@ -369,49 +371,49 @@ export default defineConfig({
         ],
       },
       {
-        text: "微服务架构",
+        text: "Microservices Architecture",
         collapsed: true,
         items: [
           {
-            text: "微服务概念",
+            text: "Microservice Concepts",
             collapsed: true,
             items: [
               {
-                text: "微服务架构描述",
+                text: "Microservice Architecture Overview",
                 link: "/micro-services/microservices-introduction.md",
               },
               {
-                text: "从单体到微服务",
+                text: "From Monolith to Microservices",
                 link: "/micro-services/migrating-from-a-monolithic-architecture-to-a-microservices-architecture.md",
               },
               {
-                text: "事件驱动数据管理",
+                text: "Event-Driven Data Management",
                 link: "/micro-services/event-driven-data-management-for-microservices.md",
               },
               {
-                text: "选择部署策略",
+                text: "Choosing Deployment Strategies",
                 link: "/micro-services/choose-microservice-deployment-strategy.md",
               },
             ],
           },
           {
-            text: "Spring Cloud 架构",
+            text: "Spring Cloud Architecture",
             collapsed: true,
             items: [
               {
-                text: "微服务间通信机制",
+                text: "Inter-Microservice Communication Mechanisms",
                 link: "/micro-services/what's-microservice-how-to-communicate.md",
               },
               {
-                text: "微服务技术栈",
+                text: "Microservices Technology Stack",
                 link: "/micro-services/micro-services-technology-stack.md",
               },
               {
-                text: "微服务治理策略",
+                text: "Microservices Governance Strategies",
                 link: "/micro-services/micro-service-governance.md",
               },
               {
-                text: "Eureka 服务注册发现",
+                text: "Eureka Service Registration and Discovery",
                 link: "/micro-services/how-eureka-enable-service-discovery-and-service-registration.md",
               },
             ],
@@ -419,38 +421,38 @@ export default defineConfig({
         ],
       },
       {
-        text: "海量数据处理",
+        text: "Massive Data Processing",
         collapsed: true,
         items: [
-          { text: "查找相同 URL", link: "/big-data/find-common-urls.md" },
-          { text: "查找高频词", link: "/big-data/find-top-100-words.md" },
-          { text: "找出最多访问 IP", link: "/big-data/find-top-1-ip.md" },
+          { text: "Find Duplicate URLs", link: "/big-data/find-common-urls.md" },
+          { text: "Find High Frequency Words", link: "/big-data/find-top-100-words.md" },
+          { text: "Find Top Access IPs", link: "/big-data/find-top-1-ip.md" },
           {
-            text: "找出不重复整数",
+            text: "Find Unique Integers",
             link: "/big-data/find-no-repeat-number.md",
           },
           {
-            text: "判断数是否存在",
+            text: "Check Number Existence",
             link: "/big-data/find-a-number-if-exists.md",
           },
           {
-            text: "查询最热门查询串",
+            text: "Find Top Search Queries",
             link: "/big-data/find-hotest-query-string.md",
           },
           {
-            text: "统计不同手机号",
+            text: "Count Distinct Phone Numbers",
             link: "/big-data/count-different-phone-numbers.md",
           },
           {
-            text: "找出中位数",
+            text: "Find the Median",
             link: "/big-data/find-mid-value-in-500-millions.md",
           },
           {
-            text: "根据频率排序查询串",
+            text: "Sort Search Queries by Frequency",
             link: "/big-data/sort-the-query-strings-by-counts.md",
           },
           {
-            text: "找出前 500 个数",
+            text: "Find Top 500 Numbers",
             link: "/big-data/find-rank-top-500-numbers.md",
           },
         ],
