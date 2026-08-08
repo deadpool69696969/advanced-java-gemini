@@ -14,6 +14,8 @@ In a distributed microservices environment, a single user request often spans mu
 
 ### 1. 2PC / XA Protocol (Two-Phase Commit)
 
+![2PC / XA Protocol](./images/distributed-transaction-XA.svg)
+
 XA involves a centralized **Transaction Coordinator** managing multiple **Resource Managers** (databases):
 - **Prepare Phase**: Coordinator queries all databases if they are ready to commit.
 - **Commit/Rollback Phase**: If all respond positively, Coordinator issues `COMMIT`; otherwise, issues `ROLLBACK`.
@@ -25,6 +27,8 @@ XA involves a centralized **Transaction Coordinator** managing multiple **Resour
 ---
 
 ### 2. TCC Pattern (Try-Confirm-Cancel)
+
+![TCC Pattern](./images/distributed-transaction-TCC.svg)
 
 Application-level 2-phase protocol:
 - **Try**: Validate requirements and reserve/lock necessary resources.
@@ -49,6 +53,8 @@ Sequence of local transactions $T_1, T_2, \dots, T_n$. Each local transaction $T
 ---
 
 ### 4. Local Message Table
+
+![Local Message Table Pattern](./images/distributed-transaction-local-message-table.svg)
 
 - Service A writes business data AND a transaction record into its local DB within a single local database transaction.
 - Background worker scans A's message table and publishes messages to Message Queue (MQ).

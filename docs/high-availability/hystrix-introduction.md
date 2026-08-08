@@ -36,7 +36,7 @@ In a distributed system, Service A depends on Service B, and Service B depends o
 
 Normally, calling Service C takes only 20ms. However, if Service C experiences a failure (such as severe latency or total downtime), threads calling C will be hung for ~2 seconds. As requests flood in, all 40 threads become blocked, and subsequent incoming requests drain remaining thread resources to call C, blocking those as well. This exhausts Service B's thread pool, rendering it unable to handle any new requests and potentially crashing Service B entirely under high thread contention. This failure inevitably cascades to Service A, causing Service A to crash as well.
 
-![service-invoke-road](./images/service-invoke-road.png)
+![service-invoke-road](./images/dubbo-service-invoke-road.svg)
 
 Hystrix introduces resource isolation—for instance, capping Service B to a maximum of 40 threads when calling Service C. Even if those 40 threads become hung, the remaining 60 threads continue operating normally, ensuring that the rest of the system remains stable and responsive.
 
